@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, BookOpen, Bookmark, BookmarkCheck, Youtube, Trash2, ExternalLink, Play, Pause, Volume2, Library, Search, ChevronDown, ChevronUp, Languages, History } from "lucide-react";
+import { ChevronLeft, ChevronRight, BookOpen, Star, Youtube, Trash2, ExternalLink, Play, Pause, Volume2, Library, Search, ChevronDown, ChevronUp, Languages, History } from "lucide-react";
 import {
   useGetVerseDetail,
   getGetVerseDetailQueryKey,
@@ -807,7 +807,7 @@ export default function Verse() {
               v.isBookmarked ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground"
             }`}
           >
-            {v.isBookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+            {v.isBookmarked ? <Star className="h-4 w-4" fill="currentColor" /> : <Star className="h-4 w-4" />}
             {v.isBookmarked ? "Saved — remove" : "Save verse"}
           </button>
         </div>

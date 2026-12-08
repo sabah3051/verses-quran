@@ -4,14 +4,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
-  Bookmark,
-  BookmarkCheck,
+  Star,
   Layers,
   ScrollText,
   BookText,
   PlayCircle,
   Clock,
-  MessageCircle,
+  Heart,
   BookOpenCheck,
   Share2,
   X,
@@ -917,9 +916,12 @@ export default function Reader() {
                                 style={{ color: v.isBookmarked ? "#8F5A6E" : isTranslationOnly ? "#6B6A60" : "#1E2A2B" }}
                               >
                                 {v.isBookmarked ? (
-                                  <BookmarkCheck className={isTranslationOnly ? "h-3.5 w-3.5" : "h-4 w-4"} />
+                                  <Star
+                                    className={isTranslationOnly ? "h-3.5 w-3.5" : "h-4 w-4"}
+                                    fill="currentColor"
+                                  />
                                 ) : (
-                                  <Bookmark className={isTranslationOnly ? "h-3.5 w-3.5" : "h-4 w-4"} />
+                                  <Star className={isTranslationOnly ? "h-3.5 w-3.5" : "h-4 w-4"} />
                                 )}
                               </button>
                             </div>
@@ -1036,7 +1038,7 @@ export default function Reader() {
                                     color: isSelected ? "#1E2A2B" : "#6B6A60",
                                   }}
                                 >
-                                  <MessageCircle className="h-3 w-3" />
+                                  <Heart className="h-3 w-3" />
                                   Reflect
                                 </button>
                                 <button

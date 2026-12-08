@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { BookOpen, List, Bookmark, Search, Shuffle, ScrollText } from "lucide-react";
+import { BookOpen, List, Star, Search, Shuffle, ScrollText } from "lucide-react";
 import { getRandomPage, getGetPageQueryKey, useListBookmarks } from "@workspace/api-client-react";
 import { useEditionPref } from "@/lib/prefs";
 import { RecitationBar, useRecitation } from "@/lib/recitation";
@@ -12,7 +12,7 @@ const nav = [
   { href: "/surahs", label: "Surahs", icon: List, match: (l: string) => l.startsWith("/surahs") },
   { href: "/sunnah", label: "Sunnah", icon: ScrollText, match: (l: string) => l.startsWith("/sunnah") },
   { href: "/search", label: "Search", icon: Search, match: (l: string) => l.startsWith("/search") },
-  { href: "/bookmarks", label: "Saved", icon: Bookmark, match: (l: string) => l.startsWith("/bookmarks") },
+  { href: "/bookmarks", label: "Saved", icon: Star, match: (l: string) => l.startsWith("/bookmarks") },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
