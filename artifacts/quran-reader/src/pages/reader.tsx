@@ -39,6 +39,7 @@ import { useEditionPref, useReadingModePref, useToggleBookmark, isUrdu } from "@
 import { ReciterSelect, useRecitation } from "@/lib/recitation";
 import { ErrorState } from "@/components/shell";
 import { MangoldMasthead } from "@/components/mangold-masthead";
+import { TafsirVideoLinks } from "@/components/tafsir-video-links";
 import { useToast } from "@/hooks/use-toast";
 
 const STUDY_TABS = [
@@ -95,11 +96,13 @@ export function EditionSelect({
 
 function StudyDrawer({
   verse,
+  surahName,
   edition,
   tab,
   onTabChange,
 }: {
   verse: PageVerse | null;
+  surahName: string;
   edition: string;
   tab: StudyTabKey;
   onTabChange: (t: StudyTabKey) => void;
@@ -126,7 +129,7 @@ function StudyDrawer({
 
   const { data: videosData, isLoading: videosLoading } = useListVerseVideos(verseKey, {
     query: {
-      enabled: !!verseKey && tab === "video",
+      enabled: !!verseKey,
       queryKey: getListVerseVideosQueryKey(verseKey),
     },
   });
@@ -233,6 +236,13 @@ function StudyDrawer({
                 </Link>
               </p>
             )}
+            <TafsirVideoLinks
+              verseKey={verse.verseKey}
+              surahName={surahName}
+              topic="morphology"
+              verifiedVideos={videosData?.videos}
+              compact
+            />
           </>
         )}
 
@@ -278,6 +288,13 @@ function StudyDrawer({
                 </Link>
               </div>
             )}
+            <TafsirVideoLinks
+              verseKey={verse.verseKey}
+              surahName={detail?.surahName || surahName}
+              topic="context"
+              verifiedVideos={videosData?.videos}
+              compact
+            />
           </>
         )}
 
@@ -306,6 +323,13 @@ function StudyDrawer({
                 </Link>
               </div>
             )}
+            <TafsirVideoLinks
+              verseKey={verse.verseKey}
+              surahName={detail?.surahName || surahName}
+              topic="tafsir"
+              verifiedVideos={videosData?.videos}
+              compact
+            />
           </>
         )}
 
@@ -330,8 +354,8 @@ function StudyDrawer({
                       className="flex gap-3 items-center rounded-2xl border border-[#1E2A2B]/15 p-3 hover:bg-[#F3EEE4]/70 transition-colors"
                     >
                       <div
-                        className="w-16 h-12 rounded-xl flex items-center justify-center shrink-0 text-[#1E2A2B]"
-                        style={{ background: ["#8F5A6E", "#B9C7A4", "#F2D57E", "#CFC3E6"][idx % 4] }}
+                        className="w-16 h-12 rounded-xl flex items-center justify-center shrink-0 text-[#FBF8F1]"
+                        style={{ background: ["#6B1826", "#8F5A6E", "#1E2A2B", "#6B1826"][idx % 4] }}
                       >
                         <PlayCircle className="h-5 w-5" />
                       </div>
@@ -344,8 +368,15 @@ function StudyDrawer({
                     </a>
                   ))
                 ) : (
-                  <p className="text-sm text-[#6B6A60] py-4">No curated study lectures saved for this verse yet.</p>
+                  <p className="text-sm text-[#6B6A60] py-2">Watch tafsir lectures for this Surah from the scholars below:</p>
                 )}
+                <TafsirVideoLinks
+                  verseKey={verse.verseKey}
+                  surahName={surahName}
+                  topic="videos"
+                  verifiedVideos={videosData.videos}
+                  compact
+                />
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
                   <a
                     href={videosData.searchUrl}
@@ -1100,7 +1131,13 @@ export default function Reader() {
 
         {/* Sticky Live Study Drawer (shown in Arabic + Translation mode) */}
         {!isTranslationOnly && (
-          <StudyDrawer verse={selectedVerse} edition={edition} tab={studyTab} onTabChange={setStudyTab} />
+          <StudyDrawer
+            verse={selectedVerse}
+            surahName={primarySurah?.nameEnglish || data?.surahsOnPage[0] || ""}
+            edition={edition}
+            tab={studyTab}
+            onTabChange={setStudyTab}
+          />
         )}
       </div>
 

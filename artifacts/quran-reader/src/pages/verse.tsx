@@ -26,6 +26,7 @@ import { useEditionPref, useTafsirPref, useToggleBookmark, isUrdu } from "@/lib/
 import { ReciterSelect, useRecitation } from "@/lib/recitation";
 import { EditionSelect } from "@/pages/reader";
 import { Ornament, ErrorState } from "@/components/shell";
+import { TafsirVideoLinks } from "@/components/tafsir-video-links";
 import { useToast } from "@/hooks/use-toast";
 
 function WordMorphologySection({ verseKey }: { verseKey: string }) {
@@ -587,7 +588,7 @@ function VideoCard({ v, onDelete }: { v: StudyVideo; onDelete?: () => void }) {
   );
 }
 
-function Videos({ verseKey }: { verseKey: string }) {
+function Videos({ verseKey, surahName }: { verseKey: string; surahName: string }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const { data, isLoading, isError, refetch } = useListVerseVideos(verseKey, {
@@ -653,13 +654,19 @@ function Videos({ verseKey }: { verseKey: string }) {
             />
           ))}
           {data && data.videos.length === 0 && (
-            <div className="col-span-full text-center py-12 rounded-xl border border-dashed border-input">
-              <p className="font-display text-xl">No lectures linked yet.</p>
-              <p className="text-sm text-muted-foreground mt-1">Add a YouTube link above, or search for one.</p>
+            <div className="col-span-full text-center py-8 rounded-xl border border-dashed border-input">
+              <p className="font-display text-xl">Explore scholar lectures below</p>
+              <p className="text-sm text-muted-foreground mt-1">Or paste any YouTube lecture URL above to pin it to this verse.</p>
             </div>
           )}
         </div>
       )}
+      <TafsirVideoLinks
+        verseKey={verseKey}
+        surahName={surahName}
+        topic="videos"
+        verifiedVideos={data?.videos}
+      />
     </section>
   );
 }
@@ -672,6 +679,9 @@ export default function Verse() {
   const params = { verseKey, edition, ...(tafsir ? { tafsir } : {}) };
   const { data: v, isLoading, isError, refetch } = useGetVerseDetail(params, {
     query: { enabled: !!verseKey, queryKey: getGetVerseDetailQueryKey(params), placeholderData: (p) => p },
+  });
+  const { data: verseVideos } = useListVerseVideos(verseKey, {
+    query: { enabled: !!verseKey, queryKey: getListVerseVideosQueryKey(verseKey) },
   });
   const { toggle, pending } = useToggleBookmark();
   const recitation = useRecitation();
@@ -804,11 +814,23 @@ export default function Verse() {
       </div>
 
       <WordMorphologySection verseKey={v.verseKey} />
+      <TafsirVideoLinks
+        verseKey={v.verseKey}
+        surahName={v.surahName}
+        topic="morphology"
+        verifiedVideos={verseVideos?.videos}
+      />
 
       <HistoricalContextSection
         ctx={v.historicalContext}
         surahName={v.surahName}
         verseKey={v.verseKey}
+      />
+      <TafsirVideoLinks
+        verseKey={v.verseKey}
+        surahName={v.surahName}
+        topic="context"
+        verifiedVideos={verseVideos?.videos}
       />
 
       <section className="mt-14">
@@ -840,9 +862,15 @@ export default function Verse() {
         >
           {v.tafsir.text || "No commentary is available for this verse in this edition."}
         </div>
+        <TafsirVideoLinks
+          verseKey={v.verseKey}
+          surahName={v.surahName}
+          topic="tafsir"
+          verifiedVideos={verseVideos?.videos}
+        />
       </section>
 
-      <Videos verseKey={v.verseKey} />
+      <Videos verseKey={v.verseKey} surahName={v.surahName} />
 
       <QafLibrary verseKey={v.verseKey} />
     </div>

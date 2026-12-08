@@ -18,6 +18,7 @@ import {
   fetchYouTubeOEmbed,
   searchYouTubeApi,
 } from "../lib/quranCatalog";
+import { getCuratedScholarVideos } from "../data/scholarTafsirVideos";
 
 const router: IRouter = Router();
 
@@ -111,7 +112,18 @@ router.get("/verses/:verseKey/videos", async (req, res) => {
       }))
       .sort((a, b) => Number(b.isExactVerseMatch) - Number(a.isExactVerseMatch));
 
-    const videos = [...mappedDb, ...liveVideos];
+    const curatedMatches = getCuratedScholarVideos(coords.surah, normalizedKey).filter((v) => {
+      if (existingYtIds.has(v.youtubeId)) return false;
+      existingYtIds.add(v.youtubeId);
+      return true;
+    });
+
+    const communityDb = mappedDb.filter((v) => v.source === "community");
+    const otherDb = mappedDb.filter((v) => v.source !== "community");
+
+    const videos = [...communityDb, ...curatedMatches, ...otherDb, ...liveVideos].sort(
+      (a, b) => Number(b.isExactVerseMatch) - Number(a.isExactVerseMatch),
+    );
 
     res.json(
       ListVerseVideosResponse.parse({
