@@ -46,14 +46,19 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F3EEE4] text-[#1E2A2B]">
       <header className="sticky top-0 z-40 bg-[#F3EEE4]/95 backdrop-blur-md border-b border-[#1E2A2B]/15">
-        <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-3 flex flex-wrap items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0" data-testid="link-home">
             <img
               src={`${import.meta.env.BASE_URL}verses-logo.png`}
               alt="Verses pomegranate emblem"
-              className="h-10 w-10 object-contain transition-transform duration-200 group-hover:scale-105"
+              className="h-14 w-14 object-contain transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-display text-4xl leading-none text-[#1E2A2B]">Verses</span>
+            <span
+              className="font-display text-[32px] font-bold leading-none tracking-tight text-[#1E2A2B]"
+              style={{ WebkitTextStroke: "0.45px currentColor" }}
+            >
+              Verses
+            </span>
           </Link>
 
           <nav className="flex items-center gap-1 p-1 rounded-full border border-[#1E2A2B]/15 bg-[#FBF8F1]">
