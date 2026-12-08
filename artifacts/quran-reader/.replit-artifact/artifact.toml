@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Quran Reader & Tafsir"
+description = "A multilingual Quran reader organized by Mushaf page (1-604) with a random page flip feature, clickable verses leading to detailed tafsir commentary from classical scholars, and curated YouTube study video references for every verse."
+version = "1.0.0"
+id = "artifacts/quran-reader"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22460
+
+[services.development]
+run = "pnpm --filter @workspace/quran-reader run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/quran-reader", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/quran-reader/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22460"
+BASE_PATH = "/"

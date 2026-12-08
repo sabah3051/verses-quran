@@ -1,0 +1,1149 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Quran Translations, Tafsir, and Study Videos API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: quran
+    description: Quran pages, surahs, editions, and tafsir
+  - name: videos
+    description: YouTube study video references per verse
+  - name: bookmarks
+    description: Saved verse bookmarks and study notes
+  - name: qaf
+    description: Classical tafsir library powered by Qaf API
+  - name: quranAi
+    description: Semantic Quran search and Arabic morphology powered by mcp.quran.ai
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /editions:
+    get:
+      operationId: listEditions
+      tags: [quran]
+      summary: List available Quran translations and tafsir editions
+      responses:
+        "200":
+          description: Available translation and tafsir editions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EditionsResponse"
+
+  /surahs:
+    get:
+      operationId: listSurahs
+      tags: [quran]
+      summary: List all 114 Surahs
+      responses:
+        "200":
+          description: List of all 114 Surahs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SurahSummary"
+
+  /pages/random:
+    get:
+      operationId: getRandomPage
+      tags: [quran]
+      summary: Flip to a random Mushaf page (1-604)
+      parameters:
+        - name: edition
+          in: query
+          required: false
+          schema:
+            type: string
+            default: en.sahih
+        - name: excludePage
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 604
+      responses:
+        "200":
+          description: Random Mushaf page with verses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuranPage"
+
+  /page:
+    get:
+      operationId: getPage
+      tags: [quran]
+      summary: Get a specific Mushaf page (1-604) with Arabic and translation
+      parameters:
+        - name: pageNumber
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 604
+        - name: edition
+          in: query
+          required: false
+          schema:
+            type: string
+            default: en.sahih
+      responses:
+        "200":
+          description: Mushaf page with verses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuranPage"
+        "400":
+          description: Invalid page number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verse:
+    get:
+      operationId: getVerseDetail
+      tags: [quran]
+      summary: Get a verse with translation and selected tafsir commentary
+      parameters:
+        - name: verseKey
+          in: query
+          required: true
+          description: Verse key in surah:ayah format (e.g. 2:255)
+          schema:
+            type: string
+        - name: edition
+          in: query
+          required: false
+          schema:
+            type: string
+            default: en.sahih
+        - name: tafsir
+          in: query
+          required: false
+          schema:
+            type: string
+            default: en-tafisr-ibn-kathir
+      responses:
+        "200":
+          description: Verse details with tafsir
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerseDetail"
+        "400":
+          description: Invalid verse key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Verse not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /verses/{verseKey}/videos:
+    get:
+      operationId: listVerseVideos
+      tags: [videos]
+      summary: List YouTube study video references for a verse
+      parameters:
+        - name: verseKey
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Study video references for the verse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerseVideosResponse"
+    post:
+      operationId: addVerseVideo
+      tags: [videos]
+      summary: Add a YouTube study video reference to a verse
+      parameters:
+        - name: verseKey
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudyVideoInput"
+      responses:
+        "201":
+          description: Study video added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudyVideo"
+        "400":
+          description: Invalid YouTube URL or input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /videos/{id}:
+    delete:
+      operationId: deleteVerseVideo
+      tags: [videos]
+      summary: Remove a custom study video reference
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Study video deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+        "404":
+          description: Video not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookmarks:
+    get:
+      operationId: listBookmarks
+      tags: [bookmarks]
+      summary: List all saved verse bookmarks
+      responses:
+        "200":
+          description: List of saved bookmarks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bookmark"
+    post:
+      operationId: createBookmark
+      tags: [bookmarks]
+      summary: Save or update a verse bookmark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookmarkInput"
+      responses:
+        "201":
+          description: Bookmark saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bookmark"
+        "400":
+          description: Invalid bookmark input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookmarks/{verseKey}:
+    delete:
+      operationId: deleteBookmark
+      tags: [bookmarks]
+      summary: Delete a verse bookmark
+      parameters:
+        - name: verseKey
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Bookmark deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+        "404":
+          description: Bookmark not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /qaf/tafsir:
+    get:
+      operationId: searchQafTafsir
+      tags: [qaf]
+      summary: Search Qaf classical tafsir library for a verse
+      parameters:
+        - name: verseKey
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: bookQuery
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+            default: 6
+      responses:
+        "200":
+          description: Matching classical tafsir passages from Qaf
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QafTafsirResponse"
+        "400":
+          description: Invalid verse key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /qaf/passage:
+    get:
+      operationId: getQafPassage
+      tags: [qaf]
+      summary: Read a Qaf tafsir passage with surrounding neighbouring passages
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: radius
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 3
+            default: 1
+      responses:
+        "200":
+          description: Passage with surrounding context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QafPassageContext"
+        "400":
+          description: Invalid passage id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /qaf/translate:
+    post:
+      operationId: translateQafPassage
+      tags: [qaf]
+      summary: Translate a classical Arabic Qaf tafsir passage into English
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QafTranslationInput"
+      responses:
+        "200":
+          description: English translation of the Qaf tafsir passage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QafTranslationResult"
+        "400":
+          description: Invalid translation request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quran-ai/morphology:
+    get:
+      operationId: getVerseMorphology
+      tags: [quranAi]
+      summary: Fetch word-by-word Arabic morphology for a verse via mcp.quran.ai
+      parameters:
+        - name: verseKey
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Word-by-word morphological analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerseMorphologyResponse"
+        "400":
+          description: Invalid verse key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quran-ai/search:
+    get:
+      operationId: searchQuranAi
+      tags: [quranAi]
+      summary: Semantic and keyword search across the Quran via mcp.quran.ai
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+        - name: edition
+          in: query
+          required: false
+          schema:
+            type: string
+            default: en.sahih
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 15
+            default: 8
+      responses:
+        "200":
+          description: Ranked Quran verses matching the query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuranAiSearchResponse"
+        "400":
+          description: Invalid search query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    DeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: boolean
+      required:
+        - deleted
+
+    TranslationEdition:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        translator:
+          type: string
+        language:
+          type: string
+        languageCode:
+          type: string
+        direction:
+          type: string
+          enum: [ltr, rtl]
+      required:
+        - id
+        - name
+        - translator
+        - language
+        - languageCode
+        - direction
+
+    TafsirEdition:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        author:
+          type: string
+        language:
+          type: string
+        direction:
+          type: string
+          enum: [ltr, rtl]
+      required:
+        - id
+        - name
+        - author
+        - language
+        - direction
+
+    EditionsResponse:
+      type: object
+      properties:
+        translations:
+          type: array
+          items:
+            $ref: "#/components/schemas/TranslationEdition"
+        tafsirs:
+          type: array
+          items:
+            $ref: "#/components/schemas/TafsirEdition"
+        youtubeApiEnabled:
+          type: boolean
+      required:
+        - translations
+        - tafsirs
+        - youtubeApiEnabled
+
+    SurahSummary:
+      type: object
+      properties:
+        number:
+          type: integer
+        nameArabic:
+          type: string
+        nameEnglish:
+          type: string
+        englishTranslation:
+          type: string
+        ayahCount:
+          type: integer
+        revelationType:
+          type: string
+        startPage:
+          type: integer
+      required:
+        - number
+        - nameArabic
+        - nameEnglish
+        - englishTranslation
+        - ayahCount
+        - revelationType
+        - startPage
+
+    PageVerse:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        surahNumber:
+          type: integer
+        surahName:
+          type: string
+        surahArabicName:
+          type: string
+        ayahNumber:
+          type: integer
+        arabicText:
+          type: string
+        translationText:
+          type: string
+        juz:
+          type: integer
+        page:
+          type: integer
+        isBookmarked:
+          type: boolean
+      required:
+        - verseKey
+        - surahNumber
+        - surahName
+        - surahArabicName
+        - ayahNumber
+        - arabicText
+        - translationText
+        - juz
+        - page
+        - isBookmarked
+
+    QuranPage:
+      type: object
+      properties:
+        pageNumber:
+          type: integer
+        totalPages:
+          type: integer
+        juz:
+          type: integer
+        edition:
+          type: string
+        editionName:
+          type: string
+        language:
+          type: string
+        direction:
+          type: string
+          enum: [ltr, rtl]
+        surahsOnPage:
+          type: array
+          items:
+            type: string
+        verses:
+          type: array
+          items:
+            $ref: "#/components/schemas/PageVerse"
+      required:
+        - pageNumber
+        - totalPages
+        - juz
+        - edition
+        - editionName
+        - language
+        - direction
+        - surahsOnPage
+        - verses
+
+    TafsirContent:
+      type: object
+      properties:
+        tafsirId:
+          type: string
+        tafsirName:
+          type: string
+        author:
+          type: string
+        language:
+          type: string
+        direction:
+          type: string
+          enum: [ltr, rtl]
+        text:
+          type: string
+      required:
+        - tafsirId
+        - tafsirName
+        - author
+        - language
+        - direction
+        - text
+
+    VerseDetail:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        surahNumber:
+          type: integer
+        surahName:
+          type: string
+        surahArabicName:
+          type: string
+        surahEnglishTranslation:
+          type: string
+        revelationType:
+          type: string
+        ayahNumber:
+          type: integer
+        totalAyahsInSurah:
+          type: integer
+        arabicText:
+          type: string
+        translationText:
+          type: string
+        edition:
+          type: string
+        editionName:
+          type: string
+        language:
+          type: string
+        direction:
+          type: string
+          enum: [ltr, rtl]
+        page:
+          type: integer
+        juz:
+          type: integer
+        isBookmarked:
+          type: boolean
+        prevVerseKey:
+          type: ["string", "null"]
+        nextVerseKey:
+          type: ["string", "null"]
+        tafsir:
+          $ref: "#/components/schemas/TafsirContent"
+        historicalContext:
+          $ref: "#/components/schemas/HistoricalContext"
+      required:
+        - verseKey
+        - surahNumber
+        - surahName
+        - surahArabicName
+        - surahEnglishTranslation
+        - revelationType
+        - ayahNumber
+        - totalAyahsInSurah
+        - arabicText
+        - translationText
+        - edition
+        - editionName
+        - language
+        - direction
+        - page
+        - juz
+        - isBookmarked
+        - prevVerseKey
+        - nextVerseKey
+        - tafsir
+        - historicalContext
+
+    AsbabEntry:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        ayahNumber:
+          type: integer
+        text:
+          type: string
+      required:
+        - verseKey
+        - ayahNumber
+        - text
+
+    HistoricalContext:
+      type: object
+      properties:
+        source:
+          type: string
+        author:
+          type: string
+        translator:
+          type: string
+        revelationPeriod:
+          type: string
+        exactMatch:
+          oneOf:
+            - $ref: "#/components/schemas/AsbabEntry"
+            - type: "null"
+        surahOccasions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AsbabEntry"
+      required:
+        - source
+        - author
+        - translator
+        - revelationPeriod
+        - exactMatch
+        - surahOccasions
+
+    StudyVideo:
+      type: object
+      properties:
+        id:
+          type: integer
+        verseKey:
+          type: ["string", "null"]
+        surahNumber:
+          type: integer
+        youtubeId:
+          type: string
+        title:
+          type: string
+        channelName:
+          type: string
+        thumbnailUrl:
+          type: string
+        description:
+          type: ["string", "null"]
+        source:
+          type: string
+          enum: [curated, youtube_api, community]
+        isExactVerseMatch:
+          type: boolean
+      required:
+        - id
+        - verseKey
+        - surahNumber
+        - youtubeId
+        - title
+        - channelName
+        - thumbnailUrl
+        - description
+        - source
+        - isExactVerseMatch
+
+    StudyVideoInput:
+      type: object
+      properties:
+        youtubeUrl:
+          type: string
+          minLength: 5
+        title:
+          type: string
+        channelName:
+          type: string
+        description:
+          type: string
+      required:
+        - youtubeUrl
+
+    VerseVideosResponse:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        youtubeApiEnabled:
+          type: boolean
+        searchQuery:
+          type: string
+        searchUrl:
+          type: string
+        videos:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudyVideo"
+      required:
+        - verseKey
+        - youtubeApiEnabled
+        - searchQuery
+        - searchUrl
+        - videos
+
+    Bookmark:
+      type: object
+      properties:
+        id:
+          type: integer
+        verseKey:
+          type: string
+        surahNumber:
+          type: integer
+        surahName:
+          type: string
+        ayahNumber:
+          type: integer
+        page:
+          type: integer
+        arabicText:
+          type: string
+        translationText:
+          type: string
+        note:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - verseKey
+        - surahNumber
+        - surahName
+        - ayahNumber
+        - page
+        - arabicText
+        - translationText
+        - note
+        - createdAt
+
+    BookmarkInput:
+      type: object
+      properties:
+        verseKey:
+          type: string
+          minLength: 3
+        surahNumber:
+          type: integer
+        surahName:
+          type: string
+        ayahNumber:
+          type: integer
+        page:
+          type: integer
+        arabicText:
+          type: string
+        translationText:
+          type: string
+        note:
+          type: string
+      required:
+        - verseKey
+        - surahNumber
+        - surahName
+        - ayahNumber
+        - page
+        - arabicText
+        - translationText
+
+    QafPassage:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        turathUrl:
+          type: string
+        text:
+          type: string
+        bookId:
+          type: string
+        bookTitle:
+          type: string
+        bookTitleArabic:
+          type: string
+        authorName:
+          type: string
+        authorNameArabic:
+          type: string
+        citation:
+          type: string
+      required:
+        - id
+        - title
+        - url
+        - turathUrl
+        - text
+        - bookId
+        - bookTitle
+        - bookTitleArabic
+        - authorName
+        - authorNameArabic
+        - citation
+
+    QafTafsirResponse:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        qafEnabled:
+          type: boolean
+        filterLabel:
+          type: ["string", "null"]
+        passages:
+          type: array
+          items:
+            $ref: "#/components/schemas/QafPassage"
+      required:
+        - verseKey
+        - qafEnabled
+        - filterLabel
+        - passages
+
+    QafPassageContext:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        turathUrl:
+          type: string
+        text:
+          type: string
+        bookTitle:
+          type: string
+        bookTitleArabic:
+          type: string
+        authorName:
+          type: string
+        authorNameArabic:
+          type: string
+        citation:
+          type: string
+        beforeText:
+          type: array
+          items:
+            type: string
+        afterText:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - title
+        - url
+        - turathUrl
+        - text
+        - bookTitle
+        - bookTitleArabic
+        - authorName
+        - authorNameArabic
+        - citation
+        - beforeText
+        - afterText
+
+    QafTranslationInput:
+      type: object
+      properties:
+        passageId:
+          type: string
+          minLength: 1
+        text:
+          type: string
+          minLength: 1
+          maxLength: 12000
+        bookTitle:
+          type: string
+        authorName:
+          type: string
+        verseKey:
+          type: string
+      required:
+        - passageId
+        - text
+
+    QafTranslationResult:
+      type: object
+      properties:
+        passageId:
+          type: string
+        englishText:
+          type: string
+        cached:
+          type: boolean
+      required:
+        - passageId
+        - englishText
+        - cached
+
+    MorphologyWord:
+      type: object
+      properties:
+        position:
+          type: integer
+        textUthmani:
+          type: string
+        transliteration:
+          type: string
+        translation:
+          type: string
+        root:
+          type: ["string", "null"]
+        rootVerseCount:
+          type: ["integer", "null"]
+        lemma:
+          type: ["string", "null"]
+        partOfSpeech:
+          type: ["string", "null"]
+        description:
+          type: string
+      required:
+        - position
+        - textUthmani
+        - transliteration
+        - translation
+        - root
+        - rootVerseCount
+        - lemma
+        - partOfSpeech
+        - description
+
+    VerseMorphologyResponse:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/MorphologyWord"
+      required:
+        - verseKey
+        - words
+
+    QuranAiSearchHit:
+      type: object
+      properties:
+        rank:
+          type: integer
+        verseKey:
+          type: string
+        surahNumber:
+          type: integer
+        surahName:
+          type: string
+        ayahNumber:
+          type: integer
+        arabicText:
+          type: string
+        translationText:
+          type: string
+        relevanceScore:
+          type: number
+      required:
+        - rank
+        - verseKey
+        - surahNumber
+        - surahName
+        - ayahNumber
+        - arabicText
+        - translationText
+        - relevanceScore
+
+    QuranAiSearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        edition:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuranAiSearchHit"
+      required:
+        - query
+        - edition
+        - results
