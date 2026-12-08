@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useRecitation } from "@/lib/recitation";
 import { ErrorState } from "@/components/shell";
+import { MangoldMasthead } from "@/components/mangold-masthead";
 
 interface PropheticRecitation {
   id: string;
@@ -98,7 +99,7 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
       <div className="p-6 flex-1 flex flex-col">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#E2553A]">
+            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8F5A6E]">
               Surah {item.surahNumber} · Verse {item.verseKey} · Page {item.mushafPage}
             </p>
             <h2 className="font-display text-3xl leading-tight text-[#1E2A2B] mt-1">
@@ -134,7 +135,7 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
             <span>Narrator: {item.narrator}</span>
           </div>
 
-          <blockquote className="mt-2.5 text-sm leading-relaxed text-[#1E2A2B] italic border-l-2 border-[#E2553A] pl-3.5">
+          <blockquote className="mt-2.5 text-sm leading-relaxed text-[#1E2A2B] italic border-l-2 border-[#8F5A6E] pl-3.5">
             {(() => {
               const cleaned = formatSalawat(item.hadithEnglish);
               return showFullHadith || cleaned.length <= 290
@@ -147,7 +148,7 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
             <button
               type="button"
               onClick={() => setShowFullHadith((s) => !s)}
-              className="mt-2 text-xs font-mono text-[#E2553A] hover:underline"
+              className="mt-2 text-xs font-mono text-[#8F5A6E] hover:underline"
             >
               {showFullHadith ? "Show less" : "Read full verbatim hadith"}
             </button>
@@ -159,9 +160,9 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
               type="button"
               data-testid={`button-chain-${item.id}`}
               onClick={() => setShowChain((s) => !s)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E2A2B] hover:text-[#E2553A] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E2A2B] hover:text-[#8F5A6E] transition-colors"
             >
-              <ScrollText className="h-3.5 w-3.5 text-[#E2553A]" />
+              <ScrollText className="h-3.5 w-3.5 text-[#8F5A6E]" />
               {showChain ? "Hide Arabic Text & Chain of Narration (Isnad)" : "View Arabic Text & Chain of Narration (Isnad)"}
               {showChain ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             </button>
@@ -170,7 +171,7 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
               <div className="mt-3 space-y-3 rounded-2xl bg-[#F3EEE4]/80 border border-[#1E2A2B]/10 p-4">
                 {item.isnadArabic && (
                   <div>
-                    <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#E2553A] mb-1">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8F5A6E] mb-1">
                       Chain of Narration (Isnad — الإسناد)
                     </div>
                     <p
@@ -232,8 +233,8 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition hover:-translate-y-0.5"
             style={{
-              background: isPlayingThis ? "#E2553A" : "#1E2A2B",
-              borderColor: isPlayingThis ? "#E2553A" : "#1E2A2B",
+              background: isPlayingThis ? "#8F5A6E" : "#1E2A2B",
+              borderColor: isPlayingThis ? "#8F5A6E" : "#1E2A2B",
               color: "#FBF8F1",
             }}
           >
@@ -254,7 +255,7 @@ function RecitationCard({ item }: { item: PropheticRecitation }) {
             data-testid={`link-sunnah-tafsir-${item.id}`}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#1E2A2B]/20 bg-[#FBF8F1] text-[#1E2A2B] hover:bg-[#EFE7D6] transition-colors"
           >
-            <Library className="h-3.5 w-3.5 text-[#E2553A]" /> Tafsir &amp; Qaf Library
+            <Library className="h-3.5 w-3.5 text-[#8F5A6E]" /> Tafsir &amp; Qaf Library
           </Link>
 
           <div className="flex items-center gap-2 ml-auto">
@@ -318,47 +319,49 @@ export default function SunnahPage() {
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 md:px-10 pt-7 pb-14">
-      {/* Atelier Sage Masthead */}
+      {/* Robert Mangold Semi-Circle III Masthead */}
       <section className="pb-6 border-b border-[#1E2A2B]/15">
-        <div className="rounded-3xl px-6 md:px-8 py-6 border border-[#1E2A2B] bg-[#B9C7A4] flex flex-wrap items-center justify-between gap-6">
-          <div className="max-w-3xl">
-            <div className="text-[11px] uppercase tracking-[0.18em] font-mono text-[#1E2A2B]">
-              Scholar-Reviewed Hadith · Verified Chains of Narration (Isnad)
+        <MangoldMasthead tone="burgundy" className="px-6 md:px-8 py-6">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="text-[11px] uppercase tracking-[0.18em] font-mono text-[#FBF8F1]/90">
+                Scholar-Reviewed Hadith · Verified Chains of Narration (Isnad)
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h1
+                  className="font-display text-5xl md:text-6xl leading-none text-[#FBF8F1]"
+                  data-testid="heading-prophetic-recitations"
+                >
+                  Prophetic Recitations
+                </h1>
+                <span className="font-display text-2xl italic text-[#FBF8F1]/90">
+                  Sunnah of the Prophet (peace be upon him)
+                </span>
+              </div>
+              <p className="mt-3 text-sm md:text-[15px] leading-relaxed text-[#FBF8F1]/95">
+                Authentic Surahs and verses recommended by Prophet Muhammad (peace and blessings of Allah be upon him) — when to recite them, how many times, and their verbatim narrations and chains from{" "}
+                <strong>Sahih al-Bukhari</strong>, <strong>Sahih Muslim</strong>, and{" "}
+                <strong>Sunan Abi Dawud</strong>, linked to <strong>Quran Foundation</strong> and the{" "}
+                <strong>Qaf Classical Library</strong>.
+              </p>
             </div>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1
-                className="font-display text-5xl md:text-6xl leading-none text-[#1E2A2B]"
-                data-testid="heading-prophetic-recitations"
-              >
-                Prophetic Recitations
-              </h1>
-              <span className="font-display text-2xl italic text-[#1E2A2B]/80">
-                Sunnah of the Prophet (peace be upon him)
-              </span>
-            </div>
-            <p className="mt-3 text-sm md:text-[15px] leading-relaxed text-[#1E2A2B]/90">
-              Authentic Surahs and verses recommended by Prophet Muhammad (peace and blessings of Allah be upon him) — when to recite them, how many times, and their verbatim narrations and chains from{" "}
-              <strong>Sahih al-Bukhari</strong>, <strong>Sahih Muslim</strong>, and{" "}
-              <strong>Sunan Abi Dawud</strong>, linked to <strong>Quran Foundation</strong> and the{" "}
-              <strong>Qaf Classical Library</strong>.
-            </p>
-          </div>
 
-          <div className="hidden lg:flex items-center gap-6 ml-auto">
-            <div className="h-14 w-px bg-[#1E2A2B]/20" />
-            <div className="text-right">
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#1E2A2B]/70">
-                Authentic Corpus
-              </div>
-              <div className="font-display text-4xl leading-none text-[#1E2A2B] mt-1">
-                {data?.total ?? 16} Narrations
-              </div>
-              <div className="text-[11px] font-mono text-[#1E2A2B]/75 mt-1">
-                Sahih &amp; Hasan only
+            <div className="hidden lg:flex items-center gap-6 ml-auto">
+              <div className="h-14 w-px bg-[#FBF8F1]/25" />
+              <div className="text-right">
+                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#FBF8F1]/80">
+                  Authentic Corpus
+                </div>
+                <div className="font-display text-4xl leading-none text-[#FBF8F1] mt-1">
+                  {data?.total ?? 16} Narrations
+                </div>
+                <div className="text-[11px] font-mono text-[#FBF8F1]/85 mt-1">
+                  Sahih &amp; Hasan only
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </MangoldMasthead>
 
         {/* Filter & Search Bar */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -391,7 +394,7 @@ export default function SunnahPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by Surah, timing, narrator..."
               data-testid="input-sunnah-search"
-              className="w-full bg-[#FBF8F1] border border-[#1E2A2B]/20 rounded-full pl-10 pr-4 py-1.5 text-sm text-[#1E2A2B] focus:outline-none focus:ring-2 focus:ring-[#E2553A]/35"
+              className="w-full bg-[#FBF8F1] border border-[#1E2A2B]/20 rounded-full pl-10 pr-4 py-1.5 text-sm text-[#1E2A2B] focus:outline-none focus:ring-2 focus:ring-[#8F5A6E]/35"
             />
           </div>
         </div>
@@ -422,7 +425,7 @@ export default function SunnahPage() {
       {/* Credentialed Sources & Methodology Footer */}
       {data?.sources && (
         <section className="mt-12 rounded-3xl border border-[#1E2A2B]/15 bg-[#FBF8F1] p-6 md:p-7">
-          <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#E2553A]">
+          <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#8F5A6E]">
             Verification &amp; Credentialed Sources
           </div>
           <h2 className="font-display text-2xl md:text-3xl text-[#1E2A2B] mt-1">
@@ -442,7 +445,7 @@ export default function SunnahPage() {
               >
                 <div className="flex items-center justify-between gap-2 font-semibold text-sm text-[#1E2A2B]">
                   <span>{src.name}</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-[#E2553A]" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#8F5A6E]" />
                 </div>
                 <p className="text-xs text-[#6B6A60] mt-1.5 leading-relaxed">{src.description}</p>
               </a>

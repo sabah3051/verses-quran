@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Search } from "lucide-react";
 import { useListSurahs } from "@workspace/api-client-react";
 import { ErrorState } from "@/components/shell";
+import { MangoldMasthead } from "@/components/mangold-masthead";
 
 export default function Surahs() {
   const { data, isLoading, isError, refetch } = useListSurahs();
@@ -25,9 +26,22 @@ export default function Surahs() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 md:px-8 py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">The 114 chapters</p>
-      <h1 className="font-display text-4xl md:text-5xl mt-1">Surah Directory</h1>
+    <div className="mx-auto max-w-6xl px-4 md:px-8 py-8">
+      <MangoldMasthead tone="burgundy" className="px-6 md:px-8 py-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FBF8F1]/90">
+              The 114 chapters
+            </p>
+            <h1 className="font-display text-4xl md:text-6xl leading-none mt-1.5 text-[#FBF8F1]">
+              Surah Directory
+            </h1>
+          </div>
+          <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#FBF8F1]/85">
+            114 Surahs · 604 Pages
+          </div>
+        </div>
+      </MangoldMasthead>
       <div className="mt-6 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[14rem]">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

@@ -586,7 +586,7 @@ export function ReciterSelect({
           data-testid="select-reciter-bar"
           value={reciterId}
           onChange={(e) => setReciterId(e.target.value as ReciterId)}
-          className="appearance-none rounded-full bg-[#FBF8F1]/10 border border-[#FBF8F1]/20 text-[#FBF8F1] text-[11px] font-mono pl-2.5 pr-6 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#E2553A]"
+          className="appearance-none rounded-full bg-[#FBF8F1]/10 border border-[#FBF8F1]/20 text-[#FBF8F1] text-[11px] font-mono pl-2.5 pr-6 py-1 cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#8F5A6E]"
         >
           {RECITERS.map((r) => (
             <option key={r.id} value={r.id} className="bg-[#1E2A2B] text-[#FBF8F1]">
@@ -606,7 +606,7 @@ export function ReciterSelect({
         data-testid={variant === "verse" ? "select-reciter-verse" : "select-reciter-masthead"}
         value={reciterId}
         onChange={(e) => setReciterId(e.target.value as ReciterId)}
-        className={`appearance-none rounded-full text-xs font-medium pl-3.5 pr-8 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-[#E2553A]/35 ${
+        className={`appearance-none rounded-full text-xs font-medium pl-3.5 pr-8 py-1.5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-[#8F5A6E]/35 ${
           variant === "masthead"
             ? "bg-[#FBF8F1] text-[#1E2A2B] border border-[#1E2A2B]/25 hover:border-[#1E2A2B]/50"
             : "bg-[#FBF8F1] text-[#1E2A2B] border border-[#1E2A2B]/25 py-2"
@@ -676,7 +676,7 @@ export function RecitationBar() {
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause recitation" : "Play recitation"}
             data-testid="button-recitation-toggle"
-            className="w-10 h-10 rounded-full flex items-center justify-center bg-[#E2553A] text-[#FBF8F1] hover:opacity-95 active:scale-95 transition shrink-0"
+            className="w-10 h-10 rounded-full flex items-center justify-center bg-[#8F5A6E] text-[#FBF8F1] hover:opacity-95 active:scale-95 transition shrink-0"
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -731,9 +731,9 @@ export function RecitationBar() {
                 onChange={(e) => seek(Number(e.target.value))}
                 aria-label="Seek recitation"
                 data-testid="input-recitation-seek"
-                className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#E2553A]"
+                className="w-full h-1.5 rounded-full appearance-none cursor-pointer accent-[#8F5A6E]"
                 style={{
-                  background: `linear-gradient(to right, #E2553A ${pct}%, rgba(251,248,241,0.2) ${pct}%)`,
+                  background: `linear-gradient(to right, #8F5A6E ${pct}%, rgba(251,248,241,0.2) ${pct}%)`,
                 }}
               />
             </div>

@@ -5,6 +5,7 @@ import { useSearchQuranAi, getSearchQuranAiQueryKey } from "@workspace/api-clien
 import { useEditionPref } from "@/lib/prefs";
 import { EditionSelect } from "@/pages/reader";
 import { ErrorState } from "@/components/shell";
+import { MangoldMasthead } from "@/components/mangold-masthead";
 
 const SUGGESTIONS = [
   "Patience in hardship",
@@ -37,19 +38,23 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 md:px-8 py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" /> Semantic Search · Quran.ai
-          </p>
-          <h1 className="font-display text-3xl md:text-4xl mt-1">Search the Quran</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Search by theme, question, or Arabic phrase across all 6,236 verses.
-          </p>
+    <div className="mx-auto max-w-4xl px-4 md:px-8 py-8">
+      <MangoldMasthead tone="burgundy" className="px-6 md:px-8 py-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FBF8F1]/90 flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5" /> Semantic Search · Quran.ai
+            </p>
+            <h1 className="font-display text-4xl md:text-5xl leading-none mt-1.5 text-[#FBF8F1]">
+              Search the Quran
+            </h1>
+            <p className="text-sm text-[#FBF8F1]/90 mt-2">
+              Search by theme, question, or Arabic phrase across all 6,236 verses.
+            </p>
+          </div>
+          <EditionSelect value={edition} onChange={setEdition} variant="masthead" />
         </div>
-        <EditionSelect value={edition} onChange={setEdition} />
-      </div>
+      </MangoldMasthead>
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[16rem]">

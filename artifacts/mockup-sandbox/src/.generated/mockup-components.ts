@@ -5,6 +5,7 @@ export const modules: ModuleMap = {
   "./components/mockups/verses-genz/AtelierNight.tsx": () => import("../components/mockups/verses-genz/AtelierNight.tsx"),
   "./components/mockups/verses-genz/AtelierTranslationOnly.tsx": () => import("../components/mockups/verses-genz/AtelierTranslationOnly.tsx"),
   "./components/mockups/verses-genz/Aura.tsx": () => import("../components/mockups/verses-genz/Aura.tsx"),
+  "./components/mockups/verses-genz/BurgundyPomegranateSketches.tsx": () => import("../components/mockups/verses-genz/BurgundyPomegranateSketches.tsx"),
   "./components/mockups/verses-genz/Nocturne.tsx": () => import("../components/mockups/verses-genz/Nocturne.tsx"),
   "./components/mockups/verses-genz/VersesLogos.tsx": () => import("../components/mockups/verses-genz/VersesLogos.tsx")
 };

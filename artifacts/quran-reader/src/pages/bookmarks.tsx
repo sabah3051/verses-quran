@@ -5,6 +5,7 @@ import { BookOpen, ScrollText, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useListBookmarks, useDeleteBookmark, getListBookmarksQueryKey } from "@workspace/api-client-react";
 import { Ornament, ErrorState } from "@/components/shell";
+import { MangoldMasthead } from "@/components/mangold-masthead";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Bookmarks() {
@@ -27,9 +28,22 @@ export default function Bookmarks() {
     );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 md:px-8 py-10">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">Your margin notes</p>
-      <h1 className="font-display text-4xl md:text-5xl mt-1">Saved Verses</h1>
+    <div className="mx-auto max-w-4xl px-4 md:px-8 py-8">
+      <MangoldMasthead tone="burgundy" className="px-6 md:px-8 py-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FBF8F1]/90">
+              Your margin notes
+            </p>
+            <h1 className="font-display text-4xl md:text-5xl leading-none mt-1.5 text-[#FBF8F1]">
+              Saved Verses
+            </h1>
+          </div>
+          <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#FBF8F1]/90">
+            {data?.length ?? 0} Saved
+          </div>
+        </div>
+      </MangoldMasthead>
       {isError ? (
         <ErrorState message="Your saved verses could not be loaded." onRetry={() => refetch()} />
       ) : isLoading ? (

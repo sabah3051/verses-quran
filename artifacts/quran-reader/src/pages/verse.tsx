@@ -756,7 +756,7 @@ export default function Verse() {
                   onClick={() => recitation.playAyah(ayahItem, [ayahItem])}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium border transition ${
                     ayahPlaying
-                      ? "bg-[#E2553A] text-[#FBF8F1] border-[#E2553A]"
+                      ? "bg-[#8F5A6E] text-[#FBF8F1] border-[#8F5A6E]"
                       : "bg-[#1E2A2B] text-[#FBF8F1] border-[#1E2A2B] hover:opacity-90"
                   }`}
                 >
@@ -770,7 +770,7 @@ export default function Verse() {
                   onClick={() => recitation.playSurah(v.surahNumber, v.surahName, ayahItem)}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium border transition ${
                     surahPlaying
-                      ? "bg-[#E2553A] text-[#FBF8F1] border-[#E2553A]"
+                      ? "bg-[#8F5A6E] text-[#FBF8F1] border-[#8F5A6E]"
                       : "bg-[#B9C7A4] text-[#1E2A2B] border-[#1E2A2B]/30 hover:opacity-90"
                   }`}
                 >

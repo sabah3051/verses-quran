@@ -38,6 +38,7 @@ import {
 import { useEditionPref, useReadingModePref, useToggleBookmark, isUrdu } from "@/lib/prefs";
 import { ReciterSelect, useRecitation } from "@/lib/recitation";
 import { ErrorState } from "@/components/shell";
+import { MangoldMasthead, getSurahMastheadTone } from "@/components/mangold-masthead";
 import { useToast } from "@/hooks/use-toast";
 
 const STUDY_TABS = [
@@ -74,7 +75,7 @@ export function EditionSelect({
       aria-label="Select Quran translation"
       className={
         variant === "masthead"
-          ? "bg-[#FBF8F1] text-[#1E2A2B] border border-[#1E2A2B] rounded-full px-4 py-2 text-sm max-w-full sm:max-w-[22rem] focus:outline-none focus:ring-2 focus:ring-[#E2553A]/40 cursor-pointer"
+          ? "bg-[#FBF8F1] text-[#1E2A2B] border border-[#1E2A2B] rounded-full px-4 py-2 text-sm max-w-full sm:max-w-[22rem] focus:outline-none focus:ring-2 focus:ring-[#8F5A6E]/40 cursor-pointer"
           : "bg-card border border-input rounded-full px-4 py-2 text-sm max-w-[18rem] focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
       }
     >
@@ -164,7 +165,7 @@ function StudyDrawer({
               data-testid={`button-drawer-tab-${key}`}
               className="flex-1 flex flex-col items-center gap-1 py-3 text-[11px] font-medium transition-colors"
               style={{
-                borderBottom: active ? "3px solid #E2553A" : "3px solid transparent",
+                borderBottom: active ? "3px solid #8F5A6E" : "3px solid transparent",
                 color: active ? "#1E2A2B" : "#6B6A60",
               }}
             >
@@ -205,7 +206,7 @@ function StudyDrawer({
                       {w.transliteration && (
                         <div className="text-xs italic text-[#6B6A60] truncate">{w.transliteration}</div>
                       )}
-                      <div className="text-[10px] mt-1 uppercase tracking-wider font-mono text-[#E2553A] truncate">
+                      <div className="text-[10px] mt-1 uppercase tracking-wider font-mono text-[#8F5A6E] truncate">
                         {[w.partOfSpeech, w.root ? `root ${w.root}` : null].filter(Boolean).join(" · ") || "Arabic word"}
                       </div>
                     </div>
@@ -217,7 +218,7 @@ function StudyDrawer({
                 {morph.words.length > 8 && (
                   <Link
                     href={`/verse/${verse.verseKey}`}
-                    className="block text-center text-xs font-mono uppercase tracking-wider text-[#E2553A] pt-2 hover:underline"
+                    className="block text-center text-xs font-mono uppercase tracking-wider text-[#8F5A6E] pt-2 hover:underline"
                   >
                     View all {morph.words.length} words on full study page →
                   </Link>
@@ -227,7 +228,7 @@ function StudyDrawer({
             {!morphLoading && (!morph?.words || morph.words.length === 0) && (
               <p className="text-sm text-[#6B6A60] py-6">
                 Word-by-word morphology is loading or unavailable for this verse.{" "}
-                <Link href={`/verse/${verse.verseKey}`} className="text-[#E2553A] underline">
+                <Link href={`/verse/${verse.verseKey}`} className="text-[#8F5A6E] underline">
                   Open full study page
                 </Link>
               </p>
@@ -261,7 +262,7 @@ function StudyDrawer({
                     </p>
                     {detail.historicalContext.surahOccasions.slice(0, 1).map((occ) => (
                       <div key={occ.verseKey} className="rounded-2xl border border-[#1E2A2B]/15 p-3.5 bg-[#F3EEE4]/60">
-                        <div className="text-[10px] font-mono uppercase tracking-wider text-[#E2553A]">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-[#8F5A6E]">
                           Surah Occasion · {occ.verseKey}
                         </div>
                         <p className="mt-1.5 text-xs leading-relaxed text-[#1E2A2B] line-clamp-5">{occ.text}</p>
@@ -271,7 +272,7 @@ function StudyDrawer({
                 )}
                 <Link
                   href={`/verse/${verse.verseKey}`}
-                  className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#E2553A] hover:underline pt-1"
+                  className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#8F5A6E] hover:underline pt-1"
                 >
                   Read full historical context <ArrowUpRight className="h-3 w-3" />
                 </Link>
@@ -299,7 +300,7 @@ function StudyDrawer({
                 </p>
                 <Link
                   href={`/verse/${verse.verseKey}`}
-                  className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#E2553A] hover:underline pt-1"
+                  className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#8F5A6E] hover:underline pt-1"
                 >
                   Open full tafsir &amp; Qaf library <ArrowUpRight className="h-3 w-3" />
                 </Link>
@@ -330,7 +331,7 @@ function StudyDrawer({
                     >
                       <div
                         className="w-16 h-12 rounded-xl flex items-center justify-center shrink-0 text-[#1E2A2B]"
-                        style={{ background: ["#E2553A", "#B9C7A4", "#F2D57E", "#CFC3E6"][idx % 4] }}
+                        style={{ background: ["#8F5A6E", "#B9C7A4", "#F2D57E", "#CFC3E6"][idx % 4] }}
                       >
                         <PlayCircle className="h-5 w-5" />
                       </div>
@@ -350,13 +351,13 @@ function StudyDrawer({
                     href={videosData.searchUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#1E2A2B] hover:text-[#E2553A]"
+                    className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#1E2A2B] hover:text-[#8F5A6E]"
                   >
                     Search YouTube <ExternalLink className="h-3 w-3" />
                   </a>
                   <Link
                     href={`/verse/${verse.verseKey}`}
-                    className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#E2553A] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#8F5A6E] hover:underline"
                   >
                     Add video <ArrowUpRight className="h-3 w-3" />
                   </Link>
@@ -471,7 +472,7 @@ function VerseActionModal({
 
           {isReflect ? (
             <div className="mt-6 rounded-2xl border border-[#1E2A2B]/15 p-5 bg-[#F3EEE4]">
-              <p className="text-xs uppercase tracking-[0.16em] font-mono text-[#E2553A]">Take this with you</p>
+              <p className="text-xs uppercase tracking-[0.16em] font-mono text-[#8F5A6E]">Take this with you</p>
               <p className="mt-2 font-display text-xl leading-snug text-[#1E2A2B]">{contextSnippet}</p>
               <label className="block mt-5 text-sm font-semibold" htmlFor="reflection-note">
                 Your reflection
@@ -482,7 +483,7 @@ function VerseActionModal({
                 value={reflection}
                 onChange={(e) => saveReflection(e.target.value)}
                 placeholder="What stands out to you in this verse?"
-                className="mt-2 w-full resize-y rounded-xl border border-[#1E2A2B]/20 bg-[#FBF8F1] p-3 text-sm outline-none focus:ring-2 focus:ring-[#E2553A]/40"
+                className="mt-2 w-full resize-y rounded-xl border border-[#1E2A2B]/20 bg-[#FBF8F1] p-3 text-sm outline-none focus:ring-2 focus:ring-[#8F5A6E]/40"
               />
               <p className="mt-1.5 text-[11px] text-[#6B6A60]">Saved automatically on this device.</p>
             </div>
@@ -654,7 +655,7 @@ export default function Reader() {
               title={`Listen to full Surah recitation by ${recitation.reciter.name}`}
               className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium border border-[#1E2A2B] transition-all hover:-translate-y-0.5 active:translate-y-0"
               style={{
-                background: isPrimarySurahPlaying ? "#E2553A" : "#1E2A2B",
+                background: isPrimarySurahPlaying ? "#8F5A6E" : "#1E2A2B",
                 color: "#FBF8F1",
               }}
             >
@@ -668,77 +669,86 @@ export default function Reader() {
             <ReciterSelect variant="masthead" />
           </div>
         )}
-        <div className="rounded-3xl px-5 md:px-7 py-5 border border-[#1E2A2B] bg-[#B9C7A4] flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-          <div className="min-w-0">
-            <div className="text-[11px] uppercase tracking-[0.18em] font-mono text-[#1E2A2B]">
-              {primarySurah
-                ? `Surah ${primarySurah.number} · ${revelationLabel} · ${primarySurah.ayahCount} verses`
-                : `Mushaf Page ${pageNumber} of 604`}
-            </div>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1
-                className="font-display text-5xl md:text-7xl leading-none text-[#1E2A2B]"
-                data-testid="text-surahs-on-page"
-              >
-                {primarySurah?.nameEnglish || data?.surahsOnPage[0] || "Opening the Mushaf"}
-              </h1>
-              {primarySurah?.englishTranslation && (
-                <span className="font-display text-2xl md:text-3xl italic text-[#1E2A2B]/80">
-                  {primarySurah.englishTranslation}
-                </span>
+        <MangoldMasthead
+          tone={getSurahMastheadTone(primarySurah?.number ?? pageNumber)}
+          className="px-5 md:px-7 py-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+            <div className="min-w-0">
+              <div className="text-[11px] uppercase tracking-[0.18em] font-mono text-[#FBF8F1]/90">
+                {primarySurah
+                  ? `Surah ${primarySurah.number} · ${revelationLabel} · ${primarySurah.ayahCount} verses`
+                  : `Mushaf Page ${pageNumber} of 604`}
+              </div>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h1
+                  className="font-display text-5xl md:text-7xl leading-none text-[#FBF8F1]"
+                  data-testid="text-surahs-on-page"
+                >
+                  {primarySurah?.nameEnglish || data?.surahsOnPage[0] || "Opening the Mushaf"}
+                </h1>
+                {primarySurah?.englishTranslation && (
+                  <span className="font-display text-2xl md:text-3xl italic text-[#FBF8F1]/85">
+                    {primarySurah.englishTranslation}
+                  </span>
+                )}
+              </div>
+              {data && data.surahsOnPage.length > 1 && (
+                <p className="mt-1.5 text-xs font-mono text-[#FBF8F1]/80">
+                  Also on this page: {data.surahsOnPage.slice(1).join(" · ")}
+                </p>
               )}
-            </div>
-            {data && data.surahsOnPage.length > 1 && (
-              <p className="mt-1.5 text-xs font-mono text-[#1E2A2B]/75">
-                Also on this page: {data.surahsOnPage.slice(1).join(" · ")}
-              </p>
-            )}
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <EditionSelect value={edition} onChange={setEdition} variant="masthead" />
-              <div
-                className="inline-flex items-center rounded-full p-0.5 border border-[#1E2A2B] bg-[#FBF8F1]"
-                role="group"
-                aria-label="Reading mode"
-              >
-                <button
-                  type="button"
-                  data-testid="button-mode-bilingual"
-                  onClick={() => setReadingMode("bilingual")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors"
-                  style={
-                    !isTranslationOnly
-                      ? { background: "#1E2A2B", color: "#FBF8F1" }
-                      : { color: "#1E2A2B" }
-                  }
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <EditionSelect value={edition} onChange={setEdition} variant="masthead" />
+                <div
+                  className="inline-flex items-center rounded-full p-0.5 border border-[#1E2A2B] bg-[#FBF8F1]"
+                  role="group"
+                  aria-label="Reading mode"
                 >
-                  <Languages className="h-3.5 w-3.5" /> Arabic + Translation
-                </button>
-                <button
-                  type="button"
-                  data-testid="button-mode-translation-only"
-                  onClick={() => setReadingMode("translation")}
-                  className="px-3 py-1 rounded-full text-xs font-medium transition-colors"
-                  style={
-                    isTranslationOnly
-                      ? { background: "#1E2A2B", color: "#FBF8F1" }
-                      : { color: "#1E2A2B" }
-                  }
-                >
-                  Translation Only
-                </button>
+                  <button
+                    type="button"
+                    data-testid="button-mode-bilingual"
+                    onClick={() => setReadingMode("bilingual")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors"
+                    style={
+                      !isTranslationOnly
+                        ? { background: "#1E2A2B", color: "#FBF8F1" }
+                        : { color: "#1E2A2B" }
+                    }
+                  >
+                    <Languages className="h-3.5 w-3.5" /> Arabic + Translation
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="button-mode-translation-only"
+                    onClick={() => setReadingMode("translation")}
+                    className="px-3 py-1 rounded-full text-xs font-medium transition-colors"
+                    style={
+                      isTranslationOnly
+                        ? { background: "#1E2A2B", color: "#FBF8F1" }
+                        : { color: "#1E2A2B" }
+                    }
+                  >
+                    Translation Only
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          {primarySurah?.nameArabic && (
-            <div className="flex items-center gap-5 md:gap-7 ml-auto">
-              <div className="h-12 w-px hidden sm:block bg-[#1E2A2B]/20" />
-              <div dir="rtl" lang="ar" className="text-4xl md:text-6xl leading-none font-arabic text-[#1E2A2B]">
-                {primarySurah.nameArabic}
+            {primarySurah?.nameArabic && (
+              <div className="flex items-center gap-5 md:gap-7 ml-auto">
+                <div className="h-12 w-px hidden sm:block bg-[#FBF8F1]/25" />
+                <div
+                  dir="rtl"
+                  lang="ar"
+                  className="text-4xl md:text-6xl leading-none font-arabic text-[#FBF8F1]"
+                >
+                  {primarySurah.nameArabic}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        </MangoldMasthead>
 
         <div className="flex flex-wrap items-center justify-between gap-4 px-2 pt-4">
           <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
@@ -798,7 +808,7 @@ export default function Reader() {
               >
                 <div className="flex justify-between items-center px-6 md:px-8 py-4 border-b border-[#1E2A2B]/15 text-[11px] uppercase tracking-[0.2em] text-[#6B6A60] font-mono">
                   <span>{verseRangeLabel}</span>
-                  <span className="hidden sm:inline" style={isTranslationOnly ? { color: "#E2553A" } : undefined}>
+                  <span className="hidden sm:inline" style={isTranslationOnly ? { color: "#8F5A6E" } : undefined}>
                     {isTranslationOnly ? "Click any verse to open Tafsir →" : "Tap a verse to study"}
                   </span>
                 </div>
@@ -839,7 +849,7 @@ export default function Reader() {
                             {isTranslationOnly && (
                               <span
                                 className="absolute left-0 top-0 bottom-0 w-1 transition-opacity"
-                                style={{ background: "#E2553A", opacity: isSelected ? 1 : 0 }}
+                                style={{ background: "#8F5A6E", opacity: isSelected ? 1 : 0 }}
                               />
                             )}
                             <div
@@ -852,10 +862,10 @@ export default function Reader() {
                               <span
                                 className={`font-display leading-none transition-colors ${
                                   isTranslationOnly
-                                    ? "text-2xl md:text-[26px] group-hover:text-[#E2553A]"
+                                    ? "text-2xl md:text-[26px] group-hover:text-[#8F5A6E]"
                                     : "text-3xl md:text-4xl"
                                 }`}
-                                style={{ color: isSelected ? "#E2553A" : "#1E2A2B" }}
+                                style={{ color: isSelected ? "#8F5A6E" : "#1E2A2B" }}
                               >
                                 {v.ayahNumber}
                               </span>
@@ -873,7 +883,7 @@ export default function Reader() {
                                   toggle(v);
                                 }}
                                 className={`${isTranslationOnly ? "w-7 h-7" : "w-8 h-8"} flex items-center justify-center transition-transform hover:-translate-y-0.5 active:scale-90 disabled:opacity-50`}
-                                style={{ color: v.isBookmarked ? "#E2553A" : isTranslationOnly ? "#6B6A60" : "#1E2A2B" }}
+                                style={{ color: v.isBookmarked ? "#8F5A6E" : isTranslationOnly ? "#6B6A60" : "#1E2A2B" }}
                               >
                                 {v.isBookmarked ? (
                                   <BookmarkCheck className={isTranslationOnly ? "h-3.5 w-3.5" : "h-4 w-4"} />
@@ -892,7 +902,7 @@ export default function Reader() {
                                   style={{ lineHeight: 2.15 }}
                                 >
                                   {v.arabicText}{" "}
-                                  <span className="text-2xl" style={{ color: "#E2553A" }}>
+                                  <span className="text-2xl" style={{ color: "#8F5A6E" }}>
                                     ﴿{v.ayahNumber}﴾
                                   </span>
                                 </p>
@@ -919,7 +929,7 @@ export default function Reader() {
                                   <span
                                     className="shrink-0 mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full transition-opacity opacity-0 group-hover:opacity-100"
                                     style={{
-                                      background: isSelected ? "#E2553A" : "#1E2A2B",
+                                      background: isSelected ? "#8F5A6E" : "#1E2A2B",
                                       color: "#FBF8F1",
                                       opacity: isSelected ? 1 : undefined,
                                     }}
@@ -959,12 +969,12 @@ export default function Reader() {
                                       className="flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full border transition hover:-translate-y-0.5"
                                       style={{
                                         borderColor: isVersePlaying
-                                          ? "#E2553A"
+                                          ? "#8F5A6E"
                                           : isSelected
                                             ? "#1E2A2B"
                                             : "#1E2A2B22",
                                         background: isVersePlaying
-                                          ? "#E2553A"
+                                          ? "#8F5A6E"
                                           : isSelected
                                             ? "#1E2A2B"
                                             : "transparent",
@@ -1063,7 +1073,7 @@ export default function Reader() {
                       onChange={(e) => setJump(e.target.value)}
                       placeholder={`Page ${pageNumber}`}
                       data-testid="input-jump-page"
-                      className="w-28 bg-[#FBF8F1] border border-[#1E2A2B]/20 rounded-full px-3.5 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#E2553A]/40"
+                      className="w-28 bg-[#FBF8F1] border border-[#1E2A2B]/20 rounded-full px-3.5 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#8F5A6E]/40"
                     />
                     <button
                       type="submit"

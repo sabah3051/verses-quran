@@ -27,7 +27,6 @@ export function Shell({ children }: { children: ReactNode }) {
   const { track } = useRecitation();
 
   const pageMatch = loc.match(/^\/page\/(\d+)/);
-  const currentPageLabel = pageMatch ? `ISSUE NO. ${pageMatch[1]}` : loc === "/" ? "ISSUE NO. 1" : "MUSHAF";
 
   const handleRandomPage = async () => {
     setFlipping(true);
@@ -48,11 +47,13 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col bg-[#F3EEE4] text-[#1E2A2B]">
       <header className="sticky top-0 z-40 bg-[#F3EEE4]/95 backdrop-blur-md border-b border-[#1E2A2B]/15">
         <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-4 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="flex items-baseline gap-2.5 group shrink-0" data-testid="link-home">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0" data-testid="link-home">
+            <img
+              src={`${import.meta.env.BASE_URL}verses-logo.png`}
+              alt="Verses pomegranate emblem"
+              className="h-10 w-10 object-contain transition-transform duration-200 group-hover:scale-105"
+            />
             <span className="font-display text-4xl leading-none text-[#1E2A2B]">Verses</span>
-            <span className="text-[10px] uppercase tracking-[0.2em] text-[#6B6A60] font-mono hidden sm:inline">
-              {currentPageLabel}
-            </span>
           </Link>
 
           <nav className="flex items-center gap-1 p-1 rounded-full border border-[#1E2A2B]/15 bg-[#FBF8F1]">
@@ -73,7 +74,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   <Icon className="h-4 w-4" />
                   <span className="hidden md:inline">{n.label}</span>
                   {n.label === "Saved" && savedCount > 0 && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#E2553A] text-[#FBF8F1] font-mono leading-none">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#8F5A6E] text-[#FBF8F1] font-mono leading-none">
                       {savedCount}
                     </span>
                   )}
@@ -88,7 +89,7 @@ export function Shell({ children }: { children: ReactNode }) {
             disabled={flipping}
             data-testid="button-header-random-page"
             title="Flip to a random Mushaf page"
-            className="flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold bg-[#E2553A] text-[#FBF8F1] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+            className="flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold bg-[#8F5A6E] text-[#FBF8F1] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
           >
             <Shuffle
               className="h-4 w-4"
@@ -112,9 +113,9 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function Ornament({ className = "" }: { className?: string }) {
   return (
-    <div className={`flex items-center justify-center gap-3 text-[#E2553A]/70 ${className}`} aria-hidden>
+    <div className={`flex items-center justify-center gap-3 text-[#8F5A6E]/70 ${className}`} aria-hidden>
       <span className="h-px w-14 bg-gradient-to-r from-transparent to-[#1E2A2B]/20" />
-      <span className="h-1.5 w-1.5 rounded-full bg-[#E2553A]/70" />
+      <span className="h-1.5 w-1.5 rounded-full bg-[#8F5A6E]/70" />
       <span className="h-px w-14 bg-gradient-to-l from-transparent to-[#1E2A2B]/20" />
     </div>
   );
