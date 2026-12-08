@@ -225,15 +225,15 @@ export function Shell({ children }: { children: ReactNode }) {
           }`}
         >
           <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-3 flex items-center justify-between gap-3">
-            {/* Larger pomegranate emblem with clear transparent surround + bolder, slightly larger Verses wordmark */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0" data-testid="link-home">
+            {/* Larger pomegranate emblem with clear transparent surround + bolder, spaced-out Verses wordmark */}
+            <Link href="/" className="flex items-center gap-3.5 group shrink-0" data-testid="link-home">
               <img
                 src={`${import.meta.env.BASE_URL}verses-logo.png`}
                 alt="Verses pomegranate emblem"
-                className="h-16 w-16 md:h-[72px] md:w-[72px] object-contain bg-transparent transition-transform duration-200 group-hover:scale-105"
+                className="h-[76px] w-[76px] md:h-[88px] md:w-[88px] object-contain bg-transparent transition-transform duration-200 group-hover:scale-105"
               />
               <span
-                className={`font-display text-[38px] md:text-[42px] font-bold leading-none tracking-tight ${
+                className={`font-display text-[40px] md:text-[44px] font-bold leading-none tracking-[0.06em] ${
                   isDarkLike ? "text-[#FBF8F1]" : "text-[#1E2A2B]"
                 }`}
                 style={{
@@ -251,10 +251,10 @@ export function Shell({ children }: { children: ReactNode }) {
               disabled={flipping}
               data-testid="button-header-random-page"
               title="Flip to a random Mushaf page"
-              className="flex items-center gap-2 rounded-full px-4 sm:px-5 py-2.5 text-sm font-semibold bg-[#8F5A6E] text-[#FBF8F1] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+              className="flex items-center gap-2.5 rounded-full px-5 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold bg-[#8F5A6E] text-[#FBF8F1] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
             >
               <Shuffle
-                className="h-4 w-4"
+                className="h-[18px] w-[18px]"
                 style={{ transform: `rotate(${spin * 180}deg)`, transition: "transform 0.5s" }}
               />
               <span className="hidden sm:inline">Random Page</span>
@@ -266,7 +266,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-3">
           <nav
             aria-label="Primary navigation"
-            className={`w-full flex items-center gap-1 p-1.5 rounded-full border transition-colors ${
+            className={`w-full grid grid-cols-6 items-center gap-1 p-1.5 rounded-full border transition-colors ${
               isDarkLike
                 ? "border-[#FBF8F1]/15 bg-[#101524]/75 backdrop-blur-xl"
                 : "border-[#1E2A2B]/15 bg-[#FBF8F1]"
@@ -280,7 +280,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   key={n.href}
                   href={n.href}
                   data-testid={`link-nav-${n.label.toLowerCase()}`}
-                  className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                  className={`flex items-center justify-center gap-2 px-2 sm:px-4 py-2.5 rounded-full text-sm sm:text-base font-medium text-center transition-all ${
                     active
                       ? isDarkLike
                         ? "bg-[#FBF8F1] text-[#111524]"
@@ -290,10 +290,10 @@ export function Shell({ children }: { children: ReactNode }) {
                         : "text-[#1E2A2B]/80 hover:text-[#1E2A2B] hover:bg-[#1E2A2B]/5"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
                   <span className="hidden sm:inline truncate">{n.label}</span>
                   {n.label === "Saved" && savedCount > 0 && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#8F5A6E] text-[#FBF8F1] font-mono leading-none shrink-0">
+                    <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[#8F5A6E] text-[#FBF8F1] font-mono leading-none shrink-0">
                       {savedCount}
                     </span>
                   )}
