@@ -38,7 +38,7 @@ import {
 import { useEditionPref, useReadingModePref, useToggleBookmark, isUrdu } from "@/lib/prefs";
 import { ReciterSelect, useRecitation } from "@/lib/recitation";
 import { ErrorState } from "@/components/shell";
-import { MangoldMasthead, getSurahMastheadTone } from "@/components/mangold-masthead";
+import { MangoldMasthead } from "@/components/mangold-masthead";
 import { useToast } from "@/hooks/use-toast";
 
 const STUDY_TABS = [
@@ -670,7 +670,7 @@ export default function Reader() {
           </div>
         )}
         <MangoldMasthead
-          tone={getSurahMastheadTone(primarySurah?.number ?? pageNumber)}
+          tone="burgundy"
           className="px-5 md:px-7 py-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
