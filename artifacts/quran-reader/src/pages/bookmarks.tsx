@@ -28,7 +28,7 @@ export default function Bookmarks() {
     );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 md:px-8 py-8">
+    <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-6 md:py-8">
       <MangoldMasthead tone="burgundy" className="px-6 md:px-8 py-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

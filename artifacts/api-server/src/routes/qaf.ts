@@ -328,7 +328,7 @@ router.post("/qaf/translate", async (req, res) => {
         {
           role: "system",
           content:
-            "You are a specialist translator of classical Arabic Qur'anic exegesis (tafsir). Translate the provided classical Arabic tafsir passage into clear, faithful, readable English. Preserve Qur'anic verse quotations in quotation marks, keep scholarly attributions (e.g., Ibn Abbas, Mujahid, Qatadah, Al-Hasan), maintain paragraph breaks, and transliterate technical Arabic terms briefly in parentheses only when helpful. Output only the English translation without any preamble or closing commentary.",
+            "You are a specialist translator of classical Arabic Qur'anic exegesis (tafsir). Translate the provided classical Arabic tafsir passage into clear, faithful, readable English. Preserve Qur'anic verse quotations in quotation marks, always render Prophetic honorifics as '(peace and blessings of Allah be upon him)', keep scholarly attributions (e.g., Ibn Abbas, Mujahid, Qatadah, Al-Hasan), maintain paragraph breaks, and transliterate technical Arabic terms briefly in parentheses only when helpful. Output only the English translation without any preamble or closing commentary.",
         },
         {
           role: "user",

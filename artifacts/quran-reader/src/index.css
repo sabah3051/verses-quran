@@ -391,31 +391,30 @@ body {
   background-color: var(--atelier-bg);
   color: var(--atelier-ink);
 }
-.font-arabic { font-family: 'Amiri', 'Scheherazade New', serif; line-height: 2.15; }
-.font-urdu { font-family: 'Noto Nastaliq Urdu', 'Amiri', serif; line-height: 2.2; }
+.font-arabic { font-family: 'Amiri', 'Scheherazade New', serif; line-height: 2.25; padding-top: 0.12em; padding-bottom: 0.12em; }
+.font-urdu { font-family: 'Noto Nastaliq Urdu', 'Amiri', serif; line-height: 2.25; }
 .font-display { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
 .ayah-marker { display:inline-flex; align-items:center; justify-content:center; width:2em; height:2em; margin:0 .3em; font-size:.52em; vertical-align:middle; border-radius:999px; border:1.5px solid hsl(var(--accent) / 0.55); background:hsl(var(--accent) / 0.08); color:hsl(var(--accent)); font-family:'JetBrains Mono',monospace; font-weight:500; line-height:1; }
 
-/* Celestial backdrop keyframe animations */
-@keyframes versesGalaxyDrift {
-  0% { transform: scale(1.06) translate3d(0%, 0%, 0) rotate(0deg); }
-  50% { transform: scale(1.14) translate3d(-1.6%, -1.1%, 0) rotate(2.1deg); }
-  100% { transform: scale(1.06) translate3d(0%, 0%, 0) rotate(0deg); }
-}
+/* Optional Tajweed Color Coding (high-contrast in Light and Dark modes) */
+.tajweed-ghunnah { color: #2E7D32; }
+.tajweed-qalqalah { color: #1565C0; }
+.tajweed-madd { color: #B71C1C; }
+.tajweed-ikhfa { color: #8E24AA; }
+.tajweed-idgham { color: #C26B00; }
 
-@keyframes versesNebulaOrbit {
-  0% { transform: scale(1.2) rotate(0deg); opacity: 0.25; }
-  50% { transform: scale(1.28) rotate(-5.5deg); opacity: 0.4; }
-  100% { transform: scale(1.2) rotate(0deg); opacity: 0.25; }
-}
+html[data-theme="dark"] .tajweed-ghunnah { color: #6EE7B7 !important; }
+html[data-theme="dark"] .tajweed-qalqalah { color: #7DD3FC !important; }
+html[data-theme="dark"] .tajweed-madd { color: #FCA5A5 !important; }
+html[data-theme="dark"] .tajweed-ikhfa { color: #D8B4FE !important; }
+html[data-theme="dark"] .tajweed-idgham { color: #FCD34D !important; }
 
 /* =========================================================================
-   Dark Mode & Celestial Mode Atelier Surface Overrides
-   Ensures every page (Mushaf, Surahs, Sunnah, Search, Saved, Verse Study)
+   Dark Mode Atelier Surface Overrides
+   Ensures every page (Mushaf, Surahs, Sunnah, Seerah, Search, Saved, Study)
    adapts cleanly with high contrast while preserving burgundy & mauve identity
    ========================================================================= */
-html[data-theme="dark"],
-html[data-theme="celestial"] {
+html[data-theme="dark"] {
   --background: 224 32% 7%;
   --foreground: 42 56% 96%;
   --card: 224 28% 11%;
@@ -440,116 +439,78 @@ html[data-theme="dark"] main [class*="bg-[#FBF8F1]"] {
 html[data-theme="dark"] main [class*="bg-[#F3EEE4]"] {
   background-color: rgba(24, 30, 44, 0.88) !important;
 }
-
-/* Celestial mode frosted cosmic glass surfaces */
-html[data-theme="celestial"] main [class*="bg-[#FBF8F1]"] {
-  background-color: rgba(10, 14, 26, 0.72) !important;
-  backdrop-filter: blur(20px);
-}
-html[data-theme="celestial"] main [class*="bg-[#F3EEE4]"] {
-  background-color: rgba(18, 24, 42, 0.64) !important;
-  backdrop-filter: blur(16px);
-}
-html[data-theme="celestial"] [data-masthead-tone] {
-  background-color: rgba(107, 24, 38, 0.82) !important;
-  backdrop-filter: blur(18px);
-  border-color: rgba(251, 248, 241, 0.22) !important;
+html[data-theme="dark"] main [class*="bg-[#EFE7D6]"] {
+  background-color: rgba(30, 38, 56, 0.82) !important;
 }
 
-/* Shared Dark & Celestial text, border & interactive pill legibility */
-html[data-theme="dark"] main [class*="text-[#1E2A2B]"],
-html[data-theme="celestial"] main [class*="text-[#1E2A2B]"] {
+/* Dark mode text, border & interactive pill legibility */
+html[data-theme="dark"] main [class*="text-[#1E2A2B]"] {
   color: #FBF8F1 !important;
 }
-html[data-theme="dark"] main [class*="text-[#6B6A60]"],
-html[data-theme="celestial"] main [class*="text-[#6B6A60]"] {
+html[data-theme="dark"] main [class*="text-[#2D3637]"] {
+  color: rgba(251, 248, 241, 0.9) !important;
+}
+html[data-theme="dark"] main [class*="text-[#6B6A60]"] {
   color: rgba(251, 248, 241, 0.72) !important;
 }
-html[data-theme="dark"] main [class*="text-[#6B1826]"],
-html[data-theme="celestial"] main [class*="text-[#6B1826]"] {
+html[data-theme="dark"] main [class*="text-[#6B1826]"] {
   color: #E2A9BE !important;
 }
-html[data-theme="dark"] main [class*="text-[#8F5A6E]"],
-html[data-theme="celestial"] main [class*="text-[#8F5A6E]"] {
+html[data-theme="dark"] main [class*="text-[#8F5A6E]"] {
   color: #E2A9BE !important;
 }
-html[data-theme="dark"] main [class*="border-[#1E2A2B]"],
-html[data-theme="celestial"] main [class*="border-[#1E2A2B]"] {
+html[data-theme="dark"] main [class*="border-[#1E2A2B]"] {
   border-color: rgba(251, 248, 241, 0.16) !important;
 }
-html[data-theme="dark"] main [class*="divide-[#1E2A2B]"] > :not([hidden]) ~ :not([hidden]),
-html[data-theme="celestial"] main [class*="divide-[#1E2A2B]"] > :not([hidden]) ~ :not([hidden]) {
+html[data-theme="dark"] main [class*="divide-[#1E2A2B]"] > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(251, 248, 241, 0.1) !important;
 }
 /* Study Drawer tab bar & Arabic/English verse inline color overrides */
-html[data-theme="dark"] [data-testid="panel-study-drawer"] button[style*="color: rgb(30, 42, 43)"],
-html[data-theme="celestial"] [data-testid="panel-study-drawer"] button[style*="color: rgb(30, 42, 43)"] {
+html[data-theme="dark"] [data-testid="panel-study-drawer"] button[style*="color: rgb(30, 42, 43)"] {
   color: #FBF8F1 !important;
 }
-html[data-theme="dark"] [data-testid="panel-study-drawer"] button[style*="color: rgb(107, 106, 96)"],
-html[data-theme="celestial"] [data-testid="panel-study-drawer"] button[style*="color: rgb(107, 106, 96)"] {
+html[data-theme="dark"] [data-testid="panel-study-drawer"] button[style*="color: rgb(107, 106, 96)"] {
   color: rgba(251, 248, 241, 0.62) !important;
 }
 /* Keep dropdowns & toggles inside burgundy masthead high contrast */
-html[data-theme="dark"] [data-masthead-tone] select,
-html[data-theme="celestial"] [data-masthead-tone] select {
+html[data-theme="dark"] [data-masthead-tone] select {
   background-color: rgba(12, 16, 28, 0.85) !important;
   color: #FBF8F1 !important;
   border-color: rgba(251, 248, 241, 0.28) !important;
 }
-html[data-theme="dark"] [data-masthead-tone] [role="group"],
-html[data-theme="celestial"] [data-masthead-tone] [role="group"] {
+html[data-theme="dark"] [data-masthead-tone] [role="group"] {
   background-color: rgba(12, 16, 28, 0.78) !important;
   border-color: rgba(251, 248, 241, 0.28) !important;
 }
-html[data-theme="dark"] [data-masthead-tone] [role="group"] button,
-html[data-theme="celestial"] [data-masthead-tone] [role="group"] button {
+html[data-theme="dark"] [data-masthead-tone] [role="group"] button {
   color: #FBF8F1 !important;
 }
-html[data-theme="dark"] [data-masthead-tone] [role="group"] button[style*="rgb(30, 42, 43)"],
-html[data-theme="celestial"] [data-masthead-tone] [role="group"] button[style*="rgb(30, 42, 43)"] {
+html[data-theme="dark"] [data-masthead-tone] [role="group"] button[style*="rgb(30, 42, 43)"] {
   background-color: #FBF8F1 !important;
   color: #111524 !important;
 }
-/* Selected verse row highlight & inline text colors in Dark & Celestial modes */
-html[data-theme="dark"] main [data-testid^="card-verse-"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"] {
+/* Selected verse row highlight & inline text colors in Dark mode */
+html[data-theme="dark"] main [data-testid^="card-verse-"] {
   color: #FBF8F1 !important;
 }
-html[data-theme="dark"] main [data-testid^="card-verse-"] p,
-html[data-theme="celestial"] main [data-testid^="card-verse-"] p {
+html[data-theme="dark"] main [data-testid^="card-verse-"] p {
   color: rgba(251, 248, 241, 0.92) !important;
 }
-html[data-theme="dark"] main [data-testid^="card-verse-"] [style*="color: rgb(30, 42, 43)"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"] [style*="color: rgb(30, 42, 43)"] {
+html[data-theme="dark"] main [data-testid^="card-verse-"] [style*="color: rgb(30, 42, 43)"] {
   color: rgba(251, 248, 241, 0.85) !important;
 }
-html[data-theme="dark"] main [data-testid^="card-verse-"] [style*="color: rgb(143, 90, 110)"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"] [style*="color: rgb(143, 90, 110)"] {
+html[data-theme="dark"] main [data-testid^="card-verse-"] [style*="color: rgb(143, 90, 110)"] {
   color: #E2A9BE !important;
 }
 html[data-theme="dark"] main [data-testid^="card-verse-"][style*="239, 231, 214"],
-html[data-theme="dark"] main [data-testid^="card-verse-"][style*="EFE7D6"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"][style*="239, 231, 214"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"][style*="EFE7D6"] {
+html[data-theme="dark"] main [data-testid^="card-verse-"][style*="EFE7D6"] {
   background: rgba(143, 90, 110, 0.2) !important;
 }
-html[data-theme="dark"] main [data-testid^="card-verse-"] button,
-html[data-theme="celestial"] main [data-testid^="card-verse-"] button {
+html[data-theme="dark"] main [data-testid^="card-verse-"] button {
   color: #FBF8F1 !important;
 }
-/* Keep pastel action pills (Reflect butter, Study sage, Share lilac) crisp dark ink */
-html[data-theme="dark"] main [data-testid^="card-verse-"] button[style*="242, 213, 126"],
-html[data-theme="dark"] main [data-testid^="card-verse-"] button[style*="185, 199, 164"],
-html[data-theme="dark"] main [data-testid^="card-verse-"] button[style*="207, 195, 230"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"] button[style*="242, 213, 126"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"] button[style*="185, 199, 164"],
-html[data-theme="celestial"] main [data-testid^="card-verse-"] button[style*="207, 195, 230"] {
-  color: #1E2A2B !important;
-}
-/* Pagination & reciter dropdown controls in Dark & Celestial modes */
-html[data-theme="dark"] main select,
-html[data-theme="celestial"] main select {
+/* Pagination & reciter dropdown controls in Dark mode */
+html[data-theme="dark"] main select {
   background-color: rgba(16, 22, 36, 0.85) !important;
   color: #FBF8F1 !important;
   border-color: rgba(251, 248, 241, 0.22) !important;

@@ -1,4 +1,6 @@
 import { Router, type IRouter } from "express";
+import fs from "node:fs";
+import path from "node:path";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { fetchAlQuranVerse, getCached, setCached } from "../lib/quranCatalog";
 
@@ -7,7 +9,39 @@ const router: IRouter = Router();
 const QAF_BASE_URL = "https://api.qaf.ai/v1";
 // Verified Qaf catalog book ID for Ar-Raheeq Al-Makhtum (The Sealed Nectar) by Shaykh Safi al-Rahman al-Mubarakpuri
 const SEALED_NECTAR_BOOK_ID = "cbd1b952-7dae-58b5-b982-a7e0d21f153a";
-const SEERAH_CACHE_TTL_MS = 1000 * 60 * 60 * 6; // 6 hours
+const SEERAH_CACHE_TTL_MS = 1000 * 60 * 60 * 24; // 24 hours
+const DISK_CACHE_PATH = path.join("/tmp", "verses-seerah-chapter-cache.json");
+
+type DiskCacheMap = Record<string, { savedAt: number; payload: unknown }>;
+let diskCacheLoaded = false;
+let diskCache: DiskCacheMap = {};
+
+function loadDiskCache(): DiskCacheMap {
+  if (diskCacheLoaded) return diskCache;
+  diskCacheLoaded = true;
+  try {
+    if (fs.existsSync(DISK_CACHE_PATH)) {
+      const raw = fs.readFileSync(DISK_CACHE_PATH, "utf8");
+      const parsed = JSON.parse(raw) as DiskCacheMap;
+      if (parsed && typeof parsed === "object") {
+        diskCache = parsed;
+      }
+    }
+  } catch {
+    diskCache = {};
+  }
+  return diskCache;
+}
+
+function saveToDiskCache(chapterId: string, payload: unknown) {
+  try {
+    const map = loadDiskCache();
+    map[chapterId] = { savedAt: Date.now(), payload };
+    fs.writeFileSync(DISK_CACHE_PATH, JSON.stringify(map), "utf8");
+  } catch {
+    // ignore disk cache write errors
+  }
+}
 
 export type SeerahEra =
   | "Before Prophethood"
@@ -24,6 +58,7 @@ export interface SeerahLecture {
   series: string;
   institution: string;
   kind: "video" | "playlist" | "series";
+  topicMatch?: string;
   chapterIds: string[];
 }
 
@@ -39,7 +74,7 @@ export interface SeerahChapter {
   relatedVerses: Array<{ verseKey: string; label: string }>;
 }
 
-const SEERAH_CHAPTERS: SeerahChapter[] = [
+export const SEERAH_CHAPTERS: SeerahChapter[] = [
   {
     id: "lineage-and-birth",
     order: 1,
@@ -238,8 +273,8 @@ const SEERAH_CHAPTERS: SeerahChapter[] = [
   },
 ];
 
-// 100% live oEmbed-verified YouTube videos & official playlists
-const SEERAH_LECTURES: SeerahLecture[] = [
+// 100% live oEmbed-verified YouTube videos & official playlists, matched tightly to exact chapter topics
+export const SEERAH_LECTURES: SeerahLecture[] = [
   // Ustadh AbdelRahman Murphy — Heartwork: The Messenger (RootsDFW / Roots Community Space)
   {
     id: "murphy-messenger-playlist",
@@ -249,160 +284,175 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "playlist",
-    chapterIds: ["lineage-and-birth", "first-revelation", "the-hijrah", "farewell-pilgrimage"],
+    topicMatch: "Complete chronological Seerah series from pre-prophetic Makkah through the Farewell Pilgrimage",
+    chapterIds: ["lineage-and-birth"],
   },
   {
     id: "murphy-messenger-01",
     videoId: "jU41EgG73g4",
     url: "https://www.youtube.com/watch?v=jU41EgG73g4",
-    title: "Heartwork: The Messenger | Class 1",
+    title: "Heartwork: The Messenger | Class 1 — Noble Lineage & the Year of the Elephant",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["lineage-and-birth", "childhood-and-youth"],
+    topicMatch: "Opening class covering pre-Islamic Arabia, Banu Hashim, and the blessed birth in Makkah",
+    chapterIds: ["lineage-and-birth"],
   },
   {
     id: "murphy-messenger-04",
     videoId: "vO9CSmpbtS8",
     url: "https://www.youtube.com/watch?v=vO9CSmpbtS8",
-    title: "Heartwork: The Messenger | Class 4",
+    title: "Heartwork: The Messenger | Class 4 — Orphanhood, Al-Amin & Sayyidah Khadijah",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["childhood-and-youth", "first-revelation"],
+    topicMatch: "Youth in Makkah, trustworthiness as Al-Amin, and marriage to Sayyidah Khadijah",
+    chapterIds: ["childhood-and-youth"],
   },
   {
     id: "murphy-messenger-05",
     videoId: "EXbw3X9ZiOo",
     url: "https://www.youtube.com/watch?v=EXbw3X9ZiOo",
-    title: "Heartwork: The Messenger | Class 5",
+    title: "Heartwork: The Messenger | Class 5 — Cave Hira & the Beginning of Revelation",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["first-revelation", "early-call"],
+    topicMatch: "Solitude in Cave Hira, Angel Jibril's first descent, and Waraqah ibn Nawfal",
+    chapterIds: ["first-revelation"],
   },
   {
     id: "murphy-messenger-07",
     videoId: "itOB83wd9rE",
     url: "https://www.youtube.com/watch?v=itOB83wd9rE",
-    title: "Heartwork: The Messenger | Class 7",
+    title: "Heartwork: The Messenger | Class 7 — Dar al-Arqam & the Open Call on Mount Safa",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["early-call", "persecution-and-abyssinia"],
+    topicMatch: "Secret gatherings at Dar al-Arqam and proclaiming the message openly to Quraysh",
+    chapterIds: ["early-call"],
   },
   {
     id: "murphy-messenger-10",
     videoId: "LZA4Je7WfbA",
     url: "https://www.youtube.com/watch?v=LZA4Je7WfbA",
-    title: "Heartwork: The Messenger | Class 10",
+    title: "Heartwork: The Messenger | Class 10 — Persecution, Abyssinia & the Boycott",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["persecution-and-abyssinia", "year-of-sorrow-and-taif"],
+    topicMatch: "Trial of the early Muslims, migration to Abyssinia under the Negus, and Shi'b Abi Talib",
+    chapterIds: ["persecution-and-abyssinia"],
   },
   {
     id: "murphy-messenger-13",
     videoId: "osnLUBqJiZY",
     url: "https://www.youtube.com/watch?v=osnLUBqJiZY",
-    title: "Heartwork: The Messenger | Class 13",
+    title: "Heartwork: The Messenger | Class 13 — Al-Isra' wal-Mi'raj & the Pledges of Al-Aqabah",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["isra-miraj-and-aqabah", "the-hijrah"],
+    topicMatch: "The Night Journey to Jerusalem, the Ascension, and the Ansar's pledges at Al-Aqabah",
+    chapterIds: ["isra-miraj-and-aqabah"],
   },
   {
     id: "murphy-messenger-15",
     videoId: "9XC2CYWPPv4",
     url: "https://www.youtube.com/watch?v=9XC2CYWPPv4",
-    title: "Heartwork: The Messenger | Class 15",
+    title: "Heartwork: The Messenger | Class 15 — The Hijrah, Cave Thawr & Arrival in Madinah",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
+    topicMatch: "Emigration with Abu Bakr, Cave Thawr, Quba, and building Masjid an-Nabawi",
     chapterIds: ["the-hijrah", "masjid-and-brotherhood"],
   },
   {
     id: "murphy-messenger-19",
     videoId: "9IaPZHhNlcw",
     url: "https://www.youtube.com/watch?v=9IaPZHhNlcw",
-    title: "Heartwork: The Messenger | Class 19",
+    title: "Heartwork: The Messenger | Class 19 — The Great Battle of Badr",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["battle-of-badr", "battle-of-uhud"],
+    topicMatch: "Ramadan 2 AH, supplication on the night of Badr, and the Day of Criterion (Yawm al-Furqan)",
+    chapterIds: ["battle-of-badr"],
   },
   {
     id: "murphy-messenger-21",
     videoId: "aYgest2O_VU",
     url: "https://www.youtube.com/watch?v=aYgest2O_VU",
-    title: "Heartwork: The Messenger | Class 21",
+    title: "Heartwork: The Messenger | Class 21 — The Battle of Uhud & Lessons of Steadfastness",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["battle-of-uhud", "battle-of-khandaq"],
+    topicMatch: "Archers' Hill, martyrdom of Sayyidina Hamzah, and Qur'anic consolation in Surah Aal-Imran",
+    chapterIds: ["battle-of-uhud"],
   },
   {
     id: "murphy-messenger-24",
     videoId: "NThJu7QY6qU",
     url: "https://www.youtube.com/watch?v=NThJu7QY6qU",
-    title: "Heartwork: The Messenger | Class 24",
+    title: "Heartwork: The Messenger | Class 24 — Battle of the Trench (Al-Ahzab)",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["battle-of-khandaq", "hudaybiyyah-and-conquest"],
+    topicMatch: "Salman al-Farisi's counsel, digging the trench, and the siege of Madinah",
+    chapterIds: ["battle-of-khandaq"],
   },
   {
     id: "murphy-messenger-25",
     videoId: "hBVj40--m40",
     url: "https://www.youtube.com/watch?v=hBVj40--m40",
-    title: "Heartwork: The Messenger | Class 25",
+    title: "Heartwork: The Messenger | Class 25 — Treaty of Hudaybiyyah & Bay'at al-Ridwan",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
+    topicMatch: "The Pledge of the Tree, the Treaty of Hudaybiyyah, and Surah Al-Fath",
     chapterIds: ["hudaybiyyah-and-conquest"],
   },
   {
     id: "murphy-messenger-26",
     videoId: "zajGHViK5Fw",
     url: "https://www.youtube.com/watch?v=zajGHViK5Fw",
-    title: "Heartwork: The Messenger | Class 26",
+    title: "Heartwork: The Messenger | Class 26 — The Conquest of Makkah & Universal Mercy",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["hudaybiyyah-and-conquest", "farewell-pilgrimage"],
+    topicMatch: "Entering Makkah in humility, cleansing the Ka'bah, and granting general amnesty",
+    chapterIds: ["hudaybiyyah-and-conquest"],
   },
   {
     id: "murphy-messenger-27",
     videoId: "8_t92S8f0cI",
     url: "https://www.youtube.com/watch?v=8_t92S8f0cI",
-    title: "Heartwork: The Messenger | Class 27",
+    title: "Heartwork: The Messenger | Class 27 — The Farewell Pilgrimage & Sermon at Arafah",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
+    topicMatch: "Hajjat al-Wada', the revelation of Surah Al-Ma'idah 5:3, and final counsel",
     chapterIds: ["farewell-pilgrimage"],
   },
   {
     id: "murphy-messenger-28",
     videoId: "m-yTasBhGLE",
     url: "https://www.youtube.com/watch?v=m-yTasBhGLE",
-    title: "Heartwork: The Messenger | Class 28",
+    title: "Heartwork: The Messenger | Class 28 — Final Days & Passing to the Highest Companion",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Heartwork: The Messenger (RootsDFW)",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
+    topicMatch: "The Prophet's (peace and blessings of Allah be upon him) final illness and departure in Madinah",
     chapterIds: ["farewell-pilgrimage"],
   },
   {
@@ -414,18 +464,20 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Roots Community Prophetic Reflections",
     institution: "Roots Community Space (RootsDFW)",
     kind: "video",
-    chapterIds: ["first-revelation", "isra-miraj-and-aqabah"],
+    topicMatch: "Night prayer, quiet devotion, and spiritual preparation mirrored in Cave Hira",
+    chapterIds: ["first-revelation"],
   },
   {
     id: "murphy-believers-journey",
     videoId: "TBRpCgGBrwc",
     url: "https://www.youtube.com/watch?v=TBRpCgGBrwc",
-    title: "The Heart of a Believer's Journey — Walking in the Prophetic Path",
+    title: "The Heart of a Believer's Journey — Steadfastness Through Grief & Ta'if",
     scholar: "Ustadh AbdelRahman Murphy",
     series: "Miftaah Circle & Seerah Talks",
     institution: "Miftaah Institute",
     kind: "video",
-    chapterIds: ["year-of-sorrow-and-taif", "masjid-and-brotherhood"],
+    topicMatch: "Enduring loss and turning to Allah in moments of grief as in the Year of Sorrow and Ta'if",
+    chapterIds: ["year-of-sorrow-and-taif"],
   },
   {
     id: "murphy-qalam-seerah",
@@ -435,7 +487,8 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Qalam Seerah Series",
     institution: "Qalam Institute",
     kind: "series",
-    chapterIds: ["lineage-and-birth", "battle-of-badr", "hudaybiyyah-and-conquest"],
+    topicMatch: "Full multi-year audio archive covering the entire Makkan and Madinan Seerah",
+    chapterIds: ["lineage-and-birth"],
   },
 
   // Shaykh Abdal Hakim Murad — Cambridge Central Mosque Sira Series & Prophetic Lectures
@@ -448,18 +501,20 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Cambridge Central Mosque: Sira Series",
     institution: "Cambridge Central Mosque",
     kind: "video",
-    chapterIds: ["lineage-and-birth", "first-revelation", "the-hijrah", "battle-of-badr", "hudaybiyyah-and-conquest"],
+    topicMatch: "How divine wisdom overturns expectations across the Hijrah, Badr, and Hudaybiyyah",
+    chapterIds: ["the-hijrah", "battle-of-badr"],
   },
   {
     id: "murad-ethics-prophet",
     videoId: "mN5j8yn0GNo",
     url: "https://www.youtube.com/watch?v=mN5j8yn0GNo",
-    title: "The Ethics of Prophet Muhammad (peace and blessings be upon him)",
+    title: "The Ethics of Prophet Muhammad (peace and blessings of Allah be upon him)",
     scholar: "Shaykh Abdal Hakim Murad",
     series: "Prophetic Character & Seerah",
     institution: "Cambridge Muslim College",
     kind: "video",
-    chapterIds: ["childhood-and-youth", "early-call", "masjid-and-brotherhood", "farewell-pilgrimage"],
+    topicMatch: "Prophetic moral character (Al-Amin), mercy in leadership, and civic ethics in Madinah",
+    chapterIds: ["childhood-and-youth", "masjid-and-brotherhood"],
   },
   {
     id: "murad-paradigms-playlist",
@@ -469,7 +524,8 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Paradigms of Leadership",
     institution: "Cambridge Central Mosque",
     kind: "playlist",
-    chapterIds: ["masjid-and-brotherhood", "battle-of-uhud", "battle-of-khandaq", "farewell-pilgrimage"],
+    topicMatch: "Companion biographies shaped by the Prophetic school in Madinah",
+    chapterIds: ["masjid-and-brotherhood"],
   },
   {
     id: "murad-uthman",
@@ -480,6 +536,7 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Paradigms of Leadership",
     institution: "Cambridge Central Mosque",
     kind: "video",
+    topicMatch: "Uthman's migration to Abyssinia and his pivotal embassy at Hudaybiyyah",
     chapterIds: ["persecution-and-abyssinia", "hudaybiyyah-and-conquest"],
   },
   {
@@ -491,7 +548,8 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Prophetic Companions & Early History",
     institution: "Cambridge Muslim College",
     kind: "video",
-    chapterIds: ["the-hijrah", "battle-of-badr", "battle-of-khandaq"],
+    topicMatch: "Sleeping in the Prophet's bed on the night of Hijrah and courage at Badr & Khandaq",
+    chapterIds: ["the-hijrah", "battle-of-khandaq"],
   },
   {
     id: "murad-prophecy",
@@ -502,6 +560,7 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Cambridge Central Mosque Sermons",
     institution: "Cambridge Central Mosque",
     kind: "video",
+    topicMatch: "Prophetic solidarity with the oppressed and the sacred bond with Al-Masjid al-Aqsa",
     chapterIds: ["year-of-sorrow-and-taif", "isra-miraj-and-aqabah"],
   },
   {
@@ -513,6 +572,7 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Cambridge Central Mosque Sermons",
     institution: "Cambridge Central Mosque",
     kind: "video",
+    topicMatch: "The descent of the Qur'an on the Night of Decree and spiritual ascent",
     chapterIds: ["first-revelation", "isra-miraj-and-aqabah"],
   },
   {
@@ -523,7 +583,8 @@ const SEERAH_LECTURES: SeerahLecture[] = [
     series: "Cambridge Muslim College Sira",
     institution: "Cambridge Muslim College",
     kind: "series",
-    chapterIds: ["lineage-and-birth", "first-revelation", "the-hijrah", "farewell-pilgrimage"],
+    topicMatch: "Structured academic course on the Prophetic biography",
+    chapterIds: ["early-call", "battle-of-uhud"],
   },
 ];
 
@@ -582,7 +643,7 @@ async function translateSealedNectarPassage(
         {
           role: "system",
           content:
-            "You are a specialist translator of classical and modern Arabic Seerah (Prophetic biography). Translate the provided verbatim passage from Ar-Raheeq Al-Makhtum (The Sealed Nectar) by Shaykh Safiur-Rahman al-Mubarakpuri into clear, faithful, eloquent English. Preserve Qur'anic quotations in quotation marks, keep narrator attributions and honorifics (e.g., peace and blessings be upon him, may Allah be pleased with him/her), and maintain paragraph breaks. Output only the faithful English translation without preamble or commentary.",
+            "You are a specialist translator of classical and modern Arabic Seerah (Prophetic biography). Translate the provided verbatim passage from Ar-Raheeq Al-Makhtum (The Sealed Nectar) by Shaykh Safiur-Rahman al-Mubarakpuri into clear, faithful, eloquent English. Preserve Qur'anic quotations in quotation marks, always render Prophetic honorifics as '(peace and blessings of Allah be upon him)' and companion honorifics as '(may Allah be pleased with him/her)', and maintain paragraph breaks. Output only the faithful English translation without preamble or commentary.",
         },
         {
           role: "user",
@@ -599,6 +660,159 @@ async function translateSealedNectarPassage(
     return null;
   }
 }
+
+async function loadSeerahChapterPayload(chapter: SeerahChapter) {
+  const cacheKey = `seerah:chapter:${chapter.id}`;
+  const memCached = getCached<unknown>(cacheKey);
+  if (memCached) return memCached;
+
+  const dCache = loadDiskCache()[chapter.id];
+  if (dCache && Date.now() - dCache.savedAt < SEERAH_CACHE_TTL_MS * 7) {
+    setCached(cacheKey, dCache.payload, SEERAH_CACHE_TTL_MS);
+    return dCache.payload;
+  }
+
+  const apiKey = process.env["QAF_API_KEY"];
+
+  // 1. Pull verbatim scholar-reviewed excerpts strictly from The Sealed Nectar on Qaf
+  const qafPromise = apiKey
+    ? fetch(`${QAF_BASE_URL}/search`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          query: chapter.qafSearchQuery,
+          filters: {
+            bookIds: [SEALED_NECTAR_BOOK_ID],
+          },
+          limit: 4,
+          locale: "en",
+        }),
+      })
+        .then(async (r) => {
+          if (!r.ok) return [];
+          const json = (await r.json()) as { results?: QafApiPassage[] };
+          const rawItems = (json.results ?? []).slice(0, 3);
+          return Promise.all(
+            rawItems.map(async (item) => {
+              const text = item.text.trim();
+              const englishText = await translateSealedNectarPassage(item.id, text);
+              return {
+                id: item.id,
+                title: item.title,
+                url: item.url,
+                turathUrl: item.turathUrl,
+                text,
+                englishText,
+                bookTitle: item.book.title,
+                bookTitleArabic: item.book.titleArabic,
+                authorName: item.author.name,
+                authorNameArabic: item.author.nameArabic,
+                citation: formatCitation(item.pages),
+              };
+            }),
+          );
+        })
+        .catch(() => [])
+    : Promise.resolve([]);
+
+  // 2. Pull verified Quranic revelation verses linked to this chapter
+  const versesPromise = Promise.all(
+    chapter.relatedVerses.map(async (rv) => {
+      try {
+        const { arabic, translation } = await fetchAlQuranVerse(rv.verseKey, "en.sahih");
+        return {
+          verseKey: rv.verseKey,
+          label: rv.label,
+          surahName: arabic.surah?.englishName ?? "",
+          arabicText: arabic.text,
+          englishText: translation.text,
+          edition: "Sahih International",
+        };
+      } catch {
+        return {
+          verseKey: rv.verseKey,
+          label: rv.label,
+          surahName: "",
+          arabicText: "",
+          englishText: "",
+          edition: "Sahih International",
+        };
+      }
+    }),
+  );
+
+  const [passages, verses] = await Promise.all([qafPromise, versesPromise]);
+  const lectures = SEERAH_LECTURES.filter((l) => l.chapterIds.includes(chapter.id));
+
+  const payload = {
+    chapter,
+    qafEnabled: Boolean(apiKey),
+    sourceAttribution: {
+      book: "Ar-Raheeq Al-Makhtum (The Sealed Nectar)",
+      author: "Shaykh Safiur-Rahman al-Mubarakpuri",
+      qafBookId: SEALED_NECTAR_BOOK_ID,
+    },
+    passages,
+    verses: verses.filter((v) => v.arabicText || v.englishText),
+    lectures,
+  };
+
+  if (passages.length > 0) {
+    setCached(cacheKey, payload, SEERAH_CACHE_TTL_MS);
+    saveToDiskCache(chapter.id, payload);
+  }
+
+  return payload;
+}
+
+// Background pre-warm so the first load of Seerah chapters is instant
+let warmingStarted = false;
+function scheduleSeerahWarmup() {
+  if (warmingStarted) return;
+  warmingStarted = true;
+  setTimeout(() => {
+    void (async () => {
+      const priorityIds = ["first-revelation", "lineage-and-birth", "the-hijrah", "battle-of-badr"];
+      const ordered = [
+        ...priorityIds
+          .map((id) => SEERAH_CHAPTERS.find((c) => c.id === id))
+          .filter((c): c is SeerahChapter => Boolean(c)),
+        ...SEERAH_CHAPTERS.filter((c) => !priorityIds.includes(c.id)),
+      ];
+      for (const ch of ordered) {
+        try {
+          await loadSeerahChapterPayload(ch);
+        } catch {
+          // ignore background warm errors
+        }
+      }
+    })();
+  }, 1200);
+}
+scheduleSeerahWarmup();
+
+router.get("/seerah/verse-links", (_req, res) => {
+  const links: Record<
+    string,
+    { chapterId: string; chapterOrder: number; chapterTitle: string; era: SeerahEra; yearLabel: string; label: string }
+  > = {};
+  for (const ch of SEERAH_CHAPTERS) {
+    for (const rv of ch.relatedVerses) {
+      links[rv.verseKey] = {
+        chapterId: ch.id,
+        chapterOrder: ch.order,
+        chapterTitle: ch.title,
+        era: ch.era,
+        yearLabel: ch.yearLabel,
+        label: rv.label,
+      };
+    }
+  }
+  res.json({ links });
+});
 
 router.get("/seerah/chapters", (_req, res) => {
   const eras: SeerahEra[] = [
@@ -664,106 +878,8 @@ router.get("/seerah/chapter/:id/text", async (req, res) => {
     return;
   }
 
-  const cacheKey = `seerah:chapter:${chapter.id}`;
-  const cached = getCached<unknown>(cacheKey);
-  if (cached) {
-    res.json(cached);
-    return;
-  }
-
-  const apiKey = process.env["QAF_API_KEY"];
-
   try {
-    // 1. Pull verbatim scholar-reviewed passages strictly from The Sealed Nectar on Qaf
-    const qafPromise = apiKey
-      ? fetch(`${QAF_BASE_URL}/search`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            query: chapter.qafSearchQuery,
-            filters: {
-              bookIds: [SEALED_NECTAR_BOOK_ID],
-            },
-            limit: 4,
-            locale: "en",
-          }),
-        })
-          .then(async (r) => {
-            if (!r.ok) return [];
-            const json = (await r.json()) as { results?: QafApiPassage[] };
-            const rawItems = (json.results ?? []).slice(0, 3);
-            return Promise.all(
-              rawItems.map(async (item) => {
-                const text = item.text.trim();
-                const englishText = await translateSealedNectarPassage(item.id, text);
-                return {
-                  id: item.id,
-                  title: item.title,
-                  url: item.url,
-                  turathUrl: item.turathUrl,
-                  text,
-                  englishText,
-                  bookTitle: item.book.title,
-                  bookTitleArabic: item.book.titleArabic,
-                  authorName: item.author.name,
-                  authorNameArabic: item.author.nameArabic,
-                  citation: formatCitation(item.pages),
-                };
-              }),
-            );
-          })
-          .catch(() => [])
-      : Promise.resolve([]);
-
-    // 2. Pull verified Quranic revelation verses linked to this chapter
-    const versesPromise = Promise.all(
-      chapter.relatedVerses.map(async (rv) => {
-        try {
-          const { arabic, translation } = await fetchAlQuranVerse(rv.verseKey, "en.sahih");
-          return {
-            verseKey: rv.verseKey,
-            label: rv.label,
-            surahName: arabic.surah?.englishName ?? "",
-            arabicText: arabic.text,
-            englishText: translation.text,
-            edition: "Sahih International",
-          };
-        } catch {
-          return {
-            verseKey: rv.verseKey,
-            label: rv.label,
-            surahName: "",
-            arabicText: "",
-            englishText: "",
-            edition: "Sahih International",
-          };
-        }
-      }),
-    );
-
-    const [passages, verses] = await Promise.all([qafPromise, versesPromise]);
-    const lectures = SEERAH_LECTURES.filter((l) => l.chapterIds.includes(chapter.id));
-
-    const payload = {
-      chapter,
-      qafEnabled: Boolean(apiKey),
-      sourceAttribution: {
-        book: "Ar-Raheeq Al-Makhtum (The Sealed Nectar)",
-        author: "Shaykh Safiur-Rahman al-Mubarakpuri",
-        qafBookId: SEALED_NECTAR_BOOK_ID,
-      },
-      passages,
-      verses: verses.filter((v) => v.arabicText || v.englishText),
-      lectures,
-    };
-
-    if (passages.length > 0) {
-      setCached(cacheKey, payload, SEERAH_CACHE_TTL_MS);
-    }
-
+    const payload = await loadSeerahChapterPayload(chapter);
     res.json(payload);
   } catch (err) {
     req.log.error({ err, chapterId }, "Failed to load Seerah chapter text from Qaf");

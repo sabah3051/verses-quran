@@ -3,6 +3,17 @@ import recitationsData from "../data/propheticRecitations.json";
 
 const router: IRouter = Router();
 
+export interface AdditionalNarration {
+  reference: string;
+  narrator: string;
+  collection: string;
+  sunnahUrl: string;
+  grading: string;
+  hadithEnglish: string;
+  isnadArabic: string;
+  matnArabic: string;
+}
+
 export interface PropheticRecitation {
   id: string;
   title: string;
@@ -11,6 +22,7 @@ export interface PropheticRecitation {
   verseKey: string;
   mushafPage: number;
   timingCategory: string;
+  timingCategories?: string[];
   whenToRecite: string;
   repetitions: string;
   summary: string;
@@ -20,14 +32,16 @@ export interface PropheticRecitation {
   sunnahUrl: string;
   quranComUrl: string;
   grading: string;
+  gradingTier?: string;
   gradingAuthority: string;
   hadithEnglish: string;
   hadithArabic: string;
   isnadArabic: string;
   matnArabic: string;
+  additionalNarration?: AdditionalNarration;
 }
 
-const ALL_RECITATIONS = recitationsData as PropheticRecitation[];
+export const ALL_RECITATIONS = recitationsData as PropheticRecitation[];
 
 const TIMING_CATEGORIES = [
   "Before Sleep",
@@ -44,7 +58,11 @@ router.get("/prophetic-recitations", (req, res) => {
   let items = ALL_RECITATIONS;
 
   if (timing && timing !== "All") {
-    items = items.filter((item) => item.timingCategory.toLowerCase() === timing.toLowerCase());
+    const tLower = timing.toLowerCase();
+    items = items.filter((item) => {
+      const cats = item.timingCategories?.length ? item.timingCategories : [item.timingCategory];
+      return cats.some((c) => c.toLowerCase() === tLower);
+    });
   }
 
   if (q) {

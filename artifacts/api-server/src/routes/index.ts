@@ -7,6 +7,7 @@ import qafRouter from "./qaf";
 import quranAiRouter from "./quranAi";
 import propheticRecitationsRouter from "./propheticRecitations";
 import seerahRouter from "./seerah";
+import unifiedSearchRouter from "./unifiedSearch";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(qafRouter);
 router.use(quranAiRouter);
 router.use(propheticRecitationsRouter);
 router.use(seerahRouter);
+router.use(unifiedSearchRouter);
 
 export default router;

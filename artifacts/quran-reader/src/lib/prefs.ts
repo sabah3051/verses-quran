@@ -39,17 +39,18 @@ export function usePref(key: string, fallback: string): [string, (v: string) => 
 export const useEditionPref = () => usePref("bayan.edition", "en.sahih");
 export const useTafsirPref = () => usePref("bayan.tafsir", "");
 export const useReadingModePref = () => usePref("bayan.readingMode", "bilingual");
+export const useTajweedPref = () => usePref("verses.tajweed", "off");
 
-export type AppTheme = "light" | "dark" | "celestial";
+export type AppTheme = "light" | "dark";
 
 export function useThemePref(): [AppTheme, (t: AppTheme) => void] {
   const [raw, setRaw] = usePref("verses.theme", "light");
-  const theme: AppTheme = raw === "dark" || raw === "celestial" ? raw : "light";
+  const theme: AppTheme = raw === "dark" ? "dark" : "light";
 
   useEffect(() => {
     try {
       const qp = new URLSearchParams(window.location.search).get("theme");
-      if (qp === "light" || qp === "dark" || qp === "celestial") {
+      if (qp === "light" || qp === "dark") {
         setRaw(qp);
       }
     } catch {
@@ -60,8 +61,8 @@ export function useThemePref(): [AppTheme, (t: AppTheme) => void] {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    root.classList.toggle("dark", theme === "dark" || theme === "celestial");
-    root.classList.toggle("celestial", theme === "celestial");
+    root.classList.toggle("dark", theme === "dark");
+    root.classList.remove("celestial");
   }, [theme]);
 
   return [theme, (t: AppTheme) => setRaw(t)];

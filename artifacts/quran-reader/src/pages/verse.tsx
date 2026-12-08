@@ -344,7 +344,7 @@ function QafPassageCard({ passage, verseKey }: { passage: QafPassage; verseKey: 
           data-testid={`text-qaf-english-${passage.id}`}
         >
           <p className="font-mono text-[10px] uppercase tracking-widest text-accent mb-2">
-            English Translation
+            AI-Assisted English Rendering · Consult Original Arabic Below for Scholarly Precision
           </p>
           <div className="text-[0.98rem] leading-[1.85] text-foreground whitespace-pre-line">
             {englishText}
@@ -698,7 +698,7 @@ export default function Verse() {
     );
 
   return (
-    <div className="mx-auto max-w-4xl px-4 md:px-8 py-10">
+    <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-6 md:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href={`/page/${v.page}`} data-testid="link-mushaf-page" className="flex items-center gap-2 text-sm text-primary hover:underline">
           <BookOpen className="h-4 w-4" /> Mushaf page {v.page} · Juz {v.juz}

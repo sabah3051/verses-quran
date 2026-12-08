@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen,
   Compass,
   ExternalLink,
+  Info,
   Languages,
   Library,
   ListVideo,
@@ -80,6 +81,7 @@ interface SeerahLecture {
   series: string;
   institution: string;
   kind: "video" | "playlist" | "series";
+  topicMatch?: string;
   chapterIds: string[];
 }
 
@@ -146,7 +148,7 @@ function SealedNectarPassageCard({ passage }: { passage: QafSeerahPassage }) {
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1E2A2B]/10">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#8F5A6E]">
-            {passage.bookTitle} · {passage.authorName}
+            Selected Passage · {passage.bookTitle} · {passage.authorName}
           </p>
           {passage.citation && (
             <p className="text-xs font-mono text-[#6B6A60] mt-0.5">{passage.citation}</p>
@@ -180,7 +182,7 @@ function SealedNectarPassageCard({ passage }: { passage: QafSeerahPassage }) {
               rel="noreferrer"
               className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-mono border border-[#1E2A2B]/20 text-[#1E2A2B] hover:border-[#8F5A6E]"
             >
-              Qaf <ExternalLink className="h-3 w-3" />
+              Read surrounding on Qaf <ExternalLink className="h-3 w-3" />
             </a>
           )}
           {passage.turathUrl && (
@@ -197,10 +199,15 @@ function SealedNectarPassageCard({ passage }: { passage: QafSeerahPassage }) {
       </div>
 
       {englishText && (
-        <div className="space-y-1.5">
-          <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8F5A6E]">
-            English Translation · Ar-Raheeq Al-Makhtum (via Qaf)
-          </p>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#8F5A6E]">
+              AI-Assisted English Rendering · Verified Qaf Arabic Excerpt
+            </p>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-[#8F5A6E]/35 text-[#8F5A6E]">
+              Machine-assisted translation
+            </span>
+          </div>
           <p className="text-[15px] md:text-base leading-relaxed text-[#1E2A2B] whitespace-pre-line">
             {englishText}
           </p>
@@ -211,10 +218,13 @@ function SealedNectarPassageCard({ passage }: { passage: QafSeerahPassage }) {
 
       {showArabic && (
         <div className="pt-3 border-t border-[#1E2A2B]/10">
+          <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#6B6A60] mb-1.5">
+            Verbatim Classical Arabic · Ar-Raheeq Al-Makhtum (Qaf)
+          </p>
           <p
             dir="rtl"
             lang="ar"
-            className="font-arabic text-xl md:text-[22px] leading-[2.05] text-[#1E2A2B] whitespace-pre-line"
+            className="font-arabic text-xl md:text-[22px] leading-[2.15] text-[#1E2A2B] whitespace-pre-line"
           >
             {passage.text}
           </p>
@@ -278,7 +288,9 @@ function LectureCard({
           <h3 className="font-display text-xl leading-snug text-[#1E2A2B] mt-1">
             {lecture.title}
           </h3>
-          <p className="text-xs text-[#6B6A60] mt-1">{lecture.series}</p>
+          {lecture.topicMatch && (
+            <p className="text-xs text-[#6B6A60] mt-1.5 leading-relaxed">{lecture.topicMatch}</p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1E2A2B]/10">
@@ -286,7 +298,7 @@ function LectureCard({
             <button
               type="button"
               onClick={() => onPlay(lecture)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium bg-[#1E2A2B] text-[#FBF8F1] hover:opacity-90"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium bg-[#8F5A6E] text-[#FBF8F1] hover:opacity-90"
             >
               <PlayCircle className="h-3.5 w-3.5" /> Watch here
             </button>
@@ -314,8 +326,27 @@ export default function SeerahPage() {
   const [selectedEra, setSelectedEra] = useState<string>("All");
   const [activeTab, setActiveTab] = useState<"chapters" | "lectures">("chapters");
   const [scholarFilter, setScholarFilter] = useState<"all" | "murphy" | "murad">("all");
-  const [selectedChapterId, setSelectedChapterId] = useState<string>("first-revelation");
+  const [selectedChapterId, setSelectedChapterId] = useState<string>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("chapter") || "first-revelation";
+    } catch {
+      return "first-revelation";
+    }
+  });
   const [playingLecture, setPlayingLecture] = useState<SeerahLecture | null>(null);
+
+  useEffect(() => {
+    try {
+      const paramChapter = new URLSearchParams(window.location.search).get("chapter");
+      if (paramChapter) {
+        setSelectedChapterId(paramChapter);
+        setSelectedEra("All");
+        setActiveTab("chapters");
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const chaptersQuery = useQuery<SeerahChaptersResponse>({
     queryKey: ["seerah-chapters"],
@@ -382,7 +413,7 @@ export default function SeerahPage() {
             <h1 className="font-display text-4xl md:text-5xl leading-none tracking-tight">
               Seerah of the Prophet{" "}
               <span className="italic text-2xl md:text-3xl text-[#FBF8F1]/85 font-normal">
-                (peace and blessings be upon him)
+                (peace and blessings of Allah be upon him)
               </span>
             </h1>
           </div>
@@ -396,7 +427,6 @@ export default function SeerahPage() {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          {/* Primary view switch: Chronological Chapters vs. Scholarly Video Lectures */}
           <div className="inline-flex items-center rounded-full bg-[#FBF8F1] p-1 border border-[#1E2A2B]/15">
             <button
               type="button"
@@ -408,7 +438,7 @@ export default function SeerahPage() {
                   : "text-[#1E2A2B] hover:bg-[#1E2A2B]/5"
               }`}
             >
-              <Compass className="h-3.5 w-3.5" /> Events &amp; Chapters
+              <Compass className="h-3.5 w-3.5" /> Events &amp; Passages
             </button>
             <button
               type="button"
@@ -421,14 +451,14 @@ export default function SeerahPage() {
               }`}
             >
               <PlayCircle className="h-3.5 w-3.5" /> Video Lectures (
-              {lecturesQuery.data?.total ?? 25})
+              {lecturesQuery.data?.total ?? 26})
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#FBF8F1]/85">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 border border-[#FBF8F1]/20">
               <ShieldCheck className="h-3.5 w-3.5 text-[#F2D57E]" />
-              Scholar-Reviewed · Qaf &amp; Quran AI
+              Verified Qaf Arabic · Linked Revelations
             </span>
           </div>
         </div>
@@ -464,7 +494,7 @@ export default function SeerahPage() {
             <aside className="lg:col-span-4 rounded-3xl border border-[#1E2A2B]/15 bg-[#FBF8F1] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-[#1E2A2B]/10 bg-[#F3EEE4]/65 flex items-center justify-between">
                 <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#6B6A60]">
-                  Chapters · The Sealed Nectar
+                  Timeline · The Sealed Nectar
                 </span>
                 <span className="text-[11px] font-mono text-[#8F5A6E]">
                   {filteredChapters.length} events
@@ -472,7 +502,7 @@ export default function SeerahPage() {
               </div>
               <div className="divide-y divide-[#1E2A2B]/10 max-h-[760px] overflow-y-auto">
                 {chaptersQuery.isLoading ? (
-                  <div className="p-8 text-center text-sm text-[#6B6A60]">Loading chapters…</div>
+                  <div className="p-8 text-center text-sm text-[#6B6A60]">Loading timeline…</div>
                 ) : (
                   filteredChapters.map((ch) => {
                     const active = ch.id === activeChapterId;
@@ -482,26 +512,32 @@ export default function SeerahPage() {
                         type="button"
                         onClick={() => setSelectedChapterId(ch.id)}
                         data-testid={`button-seerah-chapter-${ch.id}`}
-                        className={`w-full text-left px-5 py-4 transition-colors flex items-start gap-3.5 ${
+                        className={`w-full text-left px-5 py-4 transition-colors flex items-start gap-4 ${
                           active
-                            ? "bg-[#8F5A6E]/15 border-l-4 border-[#8F5A6E]"
-                            : "hover:bg-[#F3EEE4]/50"
+                            ? "bg-[#8F5A6E]/12 border-l-4 border-[#8F5A6E]"
+                            : "hover:bg-[#F3EEE4]/55"
                         }`}
                       >
-                        <span className="font-mono text-xs font-semibold text-[#8F5A6E] pt-0.5 shrink-0">
+                        <span
+                          className={`h-7 w-7 rounded-full flex items-center justify-center font-mono text-[11px] font-semibold shrink-0 mt-0.5 border ${
+                            active
+                              ? "bg-[#8F5A6E] text-[#FBF8F1] border-[#8F5A6E]"
+                              : "bg-[#F3EEE4] text-[#8F5A6E] border-[#8F5A6E]/30"
+                          }`}
+                        >
                           {String(ch.order).padStart(2, "0")}
                         </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#6B6A60]">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#6B6A60]">
                             {ch.era} · {ch.yearLabel}
                           </p>
-                          <p className="font-display text-xl leading-snug text-[#1E2A2B] mt-0.5">
+                          <p className="font-display text-xl leading-snug text-[#1E2A2B]">
                             {ch.title}
                           </p>
                           <p
                             dir="rtl"
                             lang="ar"
-                            className="font-arabic text-base text-[#6B6A60] mt-1"
+                            className="font-arabic text-base text-[#6B6A60]"
                           >
                             {ch.arabicTitle}
                           </p>
@@ -513,13 +549,13 @@ export default function SeerahPage() {
               </div>
             </aside>
 
-            {/* Right Column: Active Chapter Verbatim Passages from The Sealed Nectar (Qaf) + Quran AI Verses + Lectures */}
+            {/* Right Column: Selected Passages from The Sealed Nectar (Qaf) + Quran AI Verses + Lectures */}
             <section className="lg:col-span-8 space-y-6">
               {chapterDetailQuery.isLoading ? (
                 <div className="rounded-3xl border border-[#1E2A2B]/15 bg-[#FBF8F1] p-12 text-center space-y-3">
                   <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#8F5A6E]" />
                   <p className="text-sm text-[#6B6A60]">
-                    Fetching scholar-reviewed passages from Ar-Raheeq Al-Makhtum (The Sealed Nectar) via Qaf…
+                    Loading selected passages from Ar-Raheeq Al-Makhtum (The Sealed Nectar) via Qaf…
                   </p>
                 </div>
               ) : chapterDetailQuery.data ? (
@@ -528,7 +564,7 @@ export default function SeerahPage() {
                   <div className="rounded-3xl border border-[#1E2A2B]/15 bg-[#FBF8F1] p-6 md:p-7 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8F5A6E]/15 text-[#8F5A6E] px-3 py-1 text-[11px] font-mono uppercase tracking-[0.16em]">
-                        Chapter {chapterDetailQuery.data.chapter.order} ·{" "}
+                        Event {chapterDetailQuery.data.chapter.order} ·{" "}
                         {chapterDetailQuery.data.chapter.era} ·{" "}
                         {chapterDetailQuery.data.chapter.yearLabel}
                       </span>
@@ -557,13 +593,26 @@ export default function SeerahPage() {
                     </div>
                   </div>
 
-                  {/* Verbatim Text from Ar-Raheeq Al-Makhtum (The Sealed Nectar) via Qaf */}
+                  {/* Selected Passages from Ar-Raheeq Al-Makhtum (The Sealed Nectar) via Qaf */}
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-xs font-mono uppercase tracking-[0.18em] text-[#6B6A60] flex items-center gap-2">
                         <BookOpen className="h-4 w-4 text-[#8F5A6E]" />
-                        Scholar-Reviewed Text · The Sealed Nectar (Qaf)
+                        Selected Passages from The Sealed Nectar (Qaf)
                       </h3>
+                    </div>
+
+                    {/* Explicit Scholarly Transparency Notice for AI-Assisted Translation */}
+                    <div
+                      data-testid="notice-seerah-ai-translation"
+                      className="rounded-2xl border border-[#8F5A6E]/30 bg-[#8F5A6E]/8 px-4 py-3 flex items-start gap-3 text-xs leading-relaxed text-[#1E2A2B]"
+                    >
+                      <Info className="h-4 w-4 text-[#8F5A6E] shrink-0 mt-0.5" />
+                      <p>
+                        <strong>Scholarly Translation Note:</strong> Below are selected verbatim excerpts from the Arabic text of{" "}
+                        <em>Ar-Raheeq Al-Makhtum (The Sealed Nectar)</em> by Shaykh Safiur-Rahman al-Mubarakpuri retrieved via Qaf — not the full continuous chapter. The English text is a{" "}
+                        <strong>machine-assisted translation</strong> of the verified Qaf Arabic text; please consult the original Arabic toggle or the published Darussalam English edition for scholarly precision, and use the Qaf/Turath links to read surrounding pages.
+                      </p>
                     </div>
 
                     {chapterDetailQuery.data.passages.length > 0 ? (
@@ -574,17 +623,17 @@ export default function SeerahPage() {
                       </div>
                     ) : (
                       <div className="rounded-2xl border border-[#1E2A2B]/15 bg-[#FBF8F1] p-6 text-sm text-[#6B6A60]">
-                        No verbatim passage returned from Qaf for this chapter right now.
+                        No verbatim passage returned from Qaf for this section right now.
                       </div>
                     )}
                   </div>
 
-                  {/* Related Quranic Revelations (Verified via Quran AI / AlQuran) */}
+                  {/* Related Quranic Revelations */}
                   {chapterDetailQuery.data.verses.length > 0 && (
                     <div className="space-y-3">
                       <h3 className="text-xs font-mono uppercase tracking-[0.18em] text-[#6B6A60] flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-[#8F5A6E]" />
-                        Quranic Revelations Connected to This Event
+                        Quranic Revelations Connected to This Event (Asbab al-Nuzul)
                       </h3>
                       <div className="grid grid-cols-1 gap-3">
                         {chapterDetailQuery.data.verses.map((v) => (
@@ -602,7 +651,7 @@ export default function SeerahPage() {
                             <p
                               dir="rtl"
                               lang="ar"
-                              className="font-arabic text-2xl leading-[2] text-[#1E2A2B] mt-3 text-right"
+                              className="font-arabic text-2xl leading-[2.1] text-[#1E2A2B] mt-3 text-right"
                             >
                               {v.arabicText}
                             </p>
@@ -615,13 +664,13 @@ export default function SeerahPage() {
                     </div>
                   )}
 
-                  {/* Paired Scholarly Video Lectures for This Chapter */}
+                  {/* Paired Scholarly Video Lectures Matched to Exact Chapter Topic */}
                   {chapterDetailQuery.data.lectures.length > 0 && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <h3 className="text-xs font-mono uppercase tracking-[0.18em] text-[#6B6A60] flex items-center gap-2">
                           <PlayCircle className="h-4 w-4 text-[#8F5A6E]" />
-                          Lectures on This Chapter
+                          Topic-Matched Lectures for This Chapter
                         </h3>
                         <button
                           type="button"
