@@ -6,6 +6,7 @@ import bookmarksRouter from "./bookmarks";
 import qafRouter from "./qaf";
 import quranAiRouter from "./quranAi";
 import propheticRecitationsRouter from "./propheticRecitations";
+import seerahRouter from "./seerah";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(bookmarksRouter);
 router.use(qafRouter);
 router.use(quranAiRouter);
 router.use(propheticRecitationsRouter);
+router.use(seerahRouter);
 
 export default router;
