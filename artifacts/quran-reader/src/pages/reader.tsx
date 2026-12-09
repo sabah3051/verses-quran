@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -198,12 +199,20 @@ function StudyDrawer({
     }
   };
 
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
+    }
+  }, [verseKey, tab]);
+
   return (
     <aside
-      className="lg:col-span-4 lg:sticky lg:top-20 self-start rounded-3xl border border-[#1E2A2B] bg-[#FBF8F1] overflow-hidden"
+      className="lg:col-span-4 lg:sticky lg:top-[5.25rem] self-start lg:max-h-[calc(100dvh-6.25rem)] flex flex-col rounded-3xl border border-[#1E2A2B] bg-[#FBF8F1] overflow-hidden"
       data-testid="panel-study-drawer"
     >
-      <div className="p-6 border-b border-[#1E2A2B]/15 bg-[#1E2A2B] text-[#FBF8F1] flex items-start justify-between gap-3">
+      <div className="shrink-0 p-6 border-b border-[#1E2A2B]/15 bg-[#1E2A2B] text-[#FBF8F1] flex items-start justify-between gap-3">
         <div>
           <div className="text-[10px] uppercase tracking-[0.2em] opacity-70 font-mono">Study drawer</div>
           <div className="font-display text-4xl mt-1 leading-none">
@@ -221,7 +230,7 @@ function StudyDrawer({
         )}
       </div>
 
-      <div className="flex border-b border-[#1E2A2B]/15">
+      <div className="shrink-0 flex border-b border-[#1E2A2B]/15">
         {STUDY_TABS.map(({ key, label, icon: Icon }) => {
           const active = tab === key;
           return (
@@ -243,7 +252,7 @@ function StudyDrawer({
         })}
       </div>
 
-      <div className="p-5 space-y-3 min-h-[380px] max-h-[640px] overflow-y-auto">
+      <div ref={bodyRef} className="p-5 space-y-3 flex-1 min-h-0 overflow-y-auto">
         {!verse && (
           <p className="text-sm text-[#6B6A60] py-8 text-center">
             Tap any verse on the page to inspect its Arabic word roots, historical context, classical tafsir, and lectures.
@@ -654,9 +663,9 @@ function ReflectModal({
     detail?.historicalContext.exactMatch?.text.slice(0, 260) ||
     `Surah ${verse.surahName} (${verse.verseKey}) — pause with the wording of this verse and note what resonates with you today.`;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       style={{ background: "rgba(20, 29, 29, 0.48)", backdropFilter: "blur(5px)" }}
       onClick={onClose}
     >
@@ -710,7 +719,8 @@ function ReflectModal({
           </div>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -765,9 +775,9 @@ function QuickJumpModal({
     );
   }, [surahs, surahQuery]);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -912,7 +922,8 @@ function QuickJumpModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -947,6 +958,7 @@ export default function Reader() {
   const [studyTab, setStudyTab] = useState<StudyTabKey>("morph");
   const [reflectVerse, setReflectVerse] = useState<PageVerse | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
+  const manualSelectUntilRef = useRef<number>(0);
   const recitation = useRecitation();
 
   const q = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
@@ -1057,7 +1069,53 @@ export default function Reader() {
     recitation.track?.mode === "surah" &&
     recitation.track.surahNumber === primarySurah.number;
 
+  // Scroll-sync: as the user scrolls down the Mushaf page, update the Study Drawer to the verse in view
+  useEffect(() => {
+    if (isTranslationOnly || !data?.verses || data.verses.length <= 1) return;
+    let rafId = 0;
+
+    const pickVisibleVerse = () => {
+      rafId = 0;
+      if (Date.now() < manualSelectUntilRef.current) return;
+      if (recitation.isPlaying && recitation.track?.mode === "ayah") return;
+
+      const cards = document.querySelectorAll<HTMLElement>("[data-verse-key]");
+      if (cards.length === 0) return;
+
+      // Target reading line ~28% down the viewport (just beneath the sticky nav bar)
+      const anchorY = Math.max(140, window.innerHeight * 0.28);
+      let bestKey: string | null = null;
+      let bestDist = Infinity;
+
+      cards.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 80 || rect.top > window.innerHeight) return;
+        const dist = Math.abs(rect.top - anchorY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestKey = el.dataset.verseKey ?? null;
+        }
+      });
+
+      if (bestKey) {
+        setSelectedKey((prev) => (prev === bestKey ? prev : bestKey));
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(pickVisibleVerse);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isTranslationOnly, data?.pageNumber, data?.verses, recitation.isPlaying, recitation.track?.mode]);
+
   const handleVerseClick = (verseKey: string) => {
+    manualSelectUntilRef.current = Date.now() + 1400;
     setSelectedKey(verseKey);
     if (isTranslationOnly) {
       setOpeningVerseKey(verseKey);
@@ -1283,7 +1341,7 @@ export default function Reader() {
       </section>
 
       {/* Main Split */}
-      <div className={isTranslationOnly ? "mx-auto max-w-4xl py-6" : "grid grid-cols-1 lg:grid-cols-12 gap-6 py-6"}>
+      <div className={isTranslationOnly ? "mx-auto max-w-4xl py-6" : "grid grid-cols-1 lg:grid-cols-12 gap-6 py-6 items-start"}>
         <div className={isTranslationOnly ? "" : "lg:col-span-8"}>
           <div style={{ perspective: 2000 }} className="relative">
             <AnimatePresence mode="wait" initial={false} custom={dirSign}>
@@ -1334,6 +1392,7 @@ export default function Reader() {
                           )}
                           <article
                             onClick={() => handleVerseClick(v.verseKey)}
+                            data-verse-key={v.verseKey}
                             data-testid={`card-verse-${v.verseKey}`}
                             className={`group relative grid grid-cols-12 border-b border-[#1E2A2B]/15 cursor-pointer transition-colors ${
                               isTranslationOnly

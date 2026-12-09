@@ -193,10 +193,10 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className={`relative z-10 flex-1 ${track ? "pb-24" : ""}`}>{children}</main>
+      <main className={`flex-1 ${track ? "pb-24" : ""}`}>{children}</main>
 
       <footer
-        className={`relative z-10 py-8 text-center text-xs font-mono tracking-[0.2em] uppercase border-t ${
+        className={`py-8 text-center text-xs font-mono tracking-[0.2em] uppercase border-t ${
           isDark
             ? "text-[#FBF8F1]/55 border-[#FBF8F1]/10"
             : "text-[#6B6A60] border-[#1E2A2B]/10"
