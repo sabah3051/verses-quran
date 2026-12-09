@@ -959,6 +959,7 @@ export default function Reader() {
   const [reflectVerse, setReflectVerse] = useState<PageVerse | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
   const manualSelectUntilRef = useRef<number>(0);
+  const navigatingVerseRef = useRef<string | null>(null);
   const recitation = useRecitation();
 
   const q = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
@@ -1114,15 +1115,27 @@ export default function Reader() {
     };
   }, [isTranslationOnly, data?.pageNumber, data?.verses, recitation.isPlaying, recitation.track?.mode]);
 
-  const handleVerseClick = (verseKey: string) => {
+  const openVerseStudy = (verseKey: string) => {
+    if (navigatingVerseRef.current === verseKey) return;
+    navigatingVerseRef.current = verseKey;
     manualSelectUntilRef.current = Date.now() + 1400;
     setSelectedKey(verseKey);
-    if (isTranslationOnly) {
-      setOpeningVerseKey(verseKey);
-      window.setTimeout(() => {
-        setOpeningVerseKey(null);
-        navigate(`/verse/${verseKey}`);
-      }, 220);
+    setOpeningVerseKey(verseKey);
+    window.setTimeout(() => {
+      setOpeningVerseKey(null);
+      navigatingVerseRef.current = null;
+      navigate(`/verse/${verseKey}`);
+    }, 120);
+  };
+
+  const handleVerseClick = (verseKey: string) => {
+    openVerseStudy(verseKey);
+  };
+
+  const handleVerseHighlight = (verseKey: string) => {
+    const sel = window.getSelection?.();
+    if (sel && sel.toString().trim().length > 0) {
+      openVerseStudy(verseKey);
     }
   };
 
@@ -1362,7 +1375,9 @@ export default function Reader() {
                 <div className="flex justify-between items-center px-6 md:px-8 py-3.5 border-b border-[#1E2A2B]/15 text-[11px] uppercase tracking-[0.2em] text-[#6B6A60] font-mono">
                   <span>{verseRangeLabel} · Uthmani Script</span>
                   <span className="hidden sm:inline" style={isTranslationOnly ? { color: "#8F5A6E" } : undefined}>
-                    {isTranslationOnly ? "Click any verse to open Tafsir →" : "Tap a verse to study · ← / → pages"}
+                    {isTranslationOnly
+                      ? "Click any verse to open Tafsir →"
+                      : "Click, tap, or highlight any verse for full study · ← / → pages"}
                   </span>
                 </div>
 
@@ -1392,12 +1407,14 @@ export default function Reader() {
                           )}
                           <article
                             onClick={() => handleVerseClick(v.verseKey)}
+                            onMouseUp={() => handleVerseHighlight(v.verseKey)}
+                            onTouchEnd={() => handleVerseHighlight(v.verseKey)}
                             data-verse-key={v.verseKey}
                             data-testid={`card-verse-${v.verseKey}`}
                             className={`group relative grid grid-cols-12 border-b border-[#1E2A2B]/15 cursor-pointer transition-colors ${
                               isTranslationOnly
                                 ? "gap-3 md:gap-4 px-5 md:px-8 py-3.5 items-start hover:bg-[#EFE7D6]/60"
-                                : "gap-4 md:gap-6 px-5 md:px-8 py-6"
+                                : "gap-4 md:gap-6 px-5 md:px-8 py-6 hover:bg-[#EFE7D6]/55"
                             }`}
                             style={{ background: isSelected ? "#EFE7D6" : undefined }}
                           >
@@ -1573,8 +1590,7 @@ export default function Reader() {
                                     data-testid={`button-study-${v.verseKey}`}
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      setSelectedKey(v.verseKey);
-                                      setStudyTab("morph");
+                                      openVerseStudy(v.verseKey);
                                     }}
                                     className="inline-flex items-center gap-1.5 text-[11px] font-medium px-3 py-1 rounded-full border border-[#1E2A2B]/20 bg-transparent text-[#6B6A60] hover:bg-[#8F5A6E]/12 hover:border-[#8F5A6E]/45 hover:text-[#1E2A2B] transition-colors"
                                   >
