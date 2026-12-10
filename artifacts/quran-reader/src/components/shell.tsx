@@ -165,7 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
             disabled={flipping}
             data-testid="button-header-random-page"
             title="Flip to a random Mushaf page"
-            className="flex items-center gap-2.5 rounded-full px-5 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold bg-[#8F5A6E] text-[#FBF8F1] border-0 shadow-[0_8px_24px_rgba(0,0,0,0.42)] transition-all hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0 disabled:opacity-70 shrink-0"
+            className="flex items-center gap-2.5 rounded-full px-5 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold bg-[#1E2A2B] text-[#FBF8F1] border-0 shadow-[0_8px_24px_rgba(0,0,0,0.48)] transition-all hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0 disabled:opacity-70 shrink-0"
           >
             <Shuffle
               className="h-[18px] w-[18px]"
