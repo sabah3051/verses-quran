@@ -99,28 +99,60 @@ export function Shell({ children }: { children: ReactNode }) {
         isDark ? "bg-[#0B0E16] text-[#FBF8F1]" : "bg-[#F3EEE4] text-[#1E2A2B]"
       }`}
     >
-      {/* Top brand bar scrolls naturally out of view so reading space stays generous */}
+      {/* Top Van Gogh Qur'anic fruits brand banner scrolls naturally out of view so reading space stays generous */}
       <div
-        className={`border-b transition-colors duration-300 ${
-          isDark
-            ? "bg-[#0B0E16] border-[#FBF8F1]/12"
-            : "bg-[#F3EEE4] border-[#1E2A2B]/15"
+        className={`relative w-full overflow-hidden border-b transition-colors duration-300 bg-[#0B171B] ${
+          isDark ? "border-[#FBF8F1]/12" : "border-[#1E2A2B]/20"
         }`}
       >
-        <div className="mx-auto max-w-[1360px] px-4 md:px-10 py-3 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-3.5 group shrink-0" data-testid="link-home">
+        <div className="absolute inset-0 grid grid-cols-3 pointer-events-none select-none">
+          <div
+            className="h-full w-full bg-cover bg-center"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}quranic-fruits-vangogh.png)`,
+              backgroundPosition: "center 22%",
+            }}
+          />
+          <div
+            className="h-full w-full bg-cover bg-center scale-x-[-1]"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}quranic-fruits-vangogh.png)`,
+              backgroundPosition: "center 68%",
+            }}
+          />
+          <div
+            className="h-full w-full bg-cover bg-center"
+            style={{
+              backgroundImage: `url(${import.meta.env.BASE_URL}quranic-fruits-vangogh.png)`,
+              backgroundPosition: "center 42%",
+            }}
+          />
+        </div>
+
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(6,16,20,0.52) 0%, rgba(6,16,20,0.14) 36%, rgba(6,16,20,0.08) 72%, rgba(6,16,20,0.34) 100%)",
+          }}
+        />
+
+        <div className="relative mx-auto max-w-[1360px] px-4 md:px-10 py-5 md:py-6 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2 group shrink-0"
+            data-testid="link-home"
+          >
             <img
               src={`${import.meta.env.BASE_URL}verses-logo.png`}
               alt="Verses pomegranate emblem"
-              className="h-[72px] w-[72px] md:h-[82px] md:w-[82px] object-contain bg-transparent transition-transform duration-200 group-hover:scale-105"
+              className="h-[88px] w-[88px] md:h-[104px] md:w-[104px] object-contain bg-transparent drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)] transition-transform duration-200 group-hover:scale-105 shrink-0"
             />
             <span
-              className={`font-display text-[38px] md:text-[44px] font-bold leading-none tracking-[0.06em] ${
-                isDark ? "text-[#FBF8F1]" : "text-[#1E2A2B]"
-              }`}
+              className="font-display text-[44px] md:text-[52px] font-bold leading-none tracking-[0.06em] text-[#FBF8F1]"
               style={{
-                WebkitTextStroke: "0.9px currentColor",
-                textShadow: "0 0 0.5px currentColor",
+                WebkitTextStroke: "0.7px rgba(251,248,241,0.85)",
+                textShadow: "0 3px 16px rgba(4,12,16,0.85), 0 1px 3px rgba(4,12,16,0.9)",
               }}
             >
               Verses
@@ -133,7 +165,7 @@ export function Shell({ children }: { children: ReactNode }) {
             disabled={flipping}
             data-testid="button-header-random-page"
             title="Flip to a random Mushaf page"
-            className="flex items-center gap-2.5 rounded-full px-5 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold bg-[#8F5A6E] text-[#FBF8F1] transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+            className="flex items-center gap-2.5 rounded-full px-5 sm:px-7 py-3 sm:py-3.5 text-sm sm:text-base font-semibold bg-[#8F5A6E] text-[#FBF8F1] border-0 shadow-[0_8px_24px_rgba(0,0,0,0.42)] transition-all hover:-translate-y-0.5 hover:opacity-95 active:translate-y-0 disabled:opacity-70 shrink-0"
           >
             <Shuffle
               className="h-[18px] w-[18px]"
