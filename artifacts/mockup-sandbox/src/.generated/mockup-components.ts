@@ -7,5 +7,13 @@ export const modules: ModuleMap = {
   "./components/mockups/verses-genz/Aura.tsx": () => import("../components/mockups/verses-genz/Aura.tsx"),
   "./components/mockups/verses-genz/BurgundyPomegranateSketches.tsx": () => import("../components/mockups/verses-genz/BurgundyPomegranateSketches.tsx"),
   "./components/mockups/verses-genz/Nocturne.tsx": () => import("../components/mockups/verses-genz/Nocturne.tsx"),
-  "./components/mockups/verses-genz/VersesLogos.tsx": () => import("../components/mockups/verses-genz/VersesLogos.tsx")
+  "./components/mockups/verses-genz/VersesCosmicGalaxy.tsx": () => import("../components/mockups/verses-genz/VersesCosmicGalaxy.tsx"),
+  "./components/mockups/verses-genz/VersesLogos.tsx": () => import("../components/mockups/verses-genz/VersesLogos.tsx"),
+  "./components/mockups/verses-header/QuranicFruitsHeader.tsx": () => import("../components/mockups/verses-header/QuranicFruitsHeader.tsx"),
+  "./components/mockups/verses-header/StorybookFruitsHeader.tsx": () => import("../components/mockups/verses-header/StorybookFruitsHeader.tsx"),
+  "./components/mockups/verses-header/VanGoghCleanSketchedVinesHeader.tsx": () => import("../components/mockups/verses-header/VanGoghCleanSketchedVinesHeader.tsx"),
+  "./components/mockups/verses-header/VanGoghDiagonalVinesHeader.tsx": () => import("../components/mockups/verses-header/VanGoghDiagonalVinesHeader.tsx"),
+  "./components/mockups/verses-header/VanGoghFruitsHeader.tsx": () => import("../components/mockups/verses-header/VanGoghFruitsHeader.tsx"),
+  "./components/mockups/verses-header/VanGoghSketchedVinesHeader.tsx": () => import("../components/mockups/verses-header/VanGoghSketchedVinesHeader.tsx"),
+  "./components/mockups/verses-header/VanGoghVinesHeader.tsx": () => import("../components/mockups/verses-header/VanGoghVinesHeader.tsx")
 };

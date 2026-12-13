@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bricolage+Grotesque:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Uncial+Antiqua&display=swap');
+
+.font-anglo-saxon {
+  font-family: 'Uncial Antiqua', Georgia, serif;
+}
+
+.font-verses-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-verses-sans {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+.font-verses-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.font-verses-arabic {
+  font-family: 'Amiri', serif;
+}
